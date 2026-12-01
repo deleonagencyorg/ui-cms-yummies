@@ -1,16 +1,16 @@
 import { useTranslation } from 'react-i18next'
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import Layout from '@/components/Layout'
 import Pagination from '@/components/Pagination'
+import MediaPreview, { mediaPlayUrl } from '@/components/MediaPreview'
+import MediaUploadForm from '@/components/MediaUploadForm'
 import { toast } from 'sonner'
 import { useFolderContents, useFolderById } from '@/queries/folders'
 import { useCreateFolder, useUpdateFolder, useDeleteFolder } from '@/mutations/folders'
 import { useDeleteMultimedia, useUpdateMultimedia, useMoveMultimedia } from '@/mutations/multimedia'
 import type { MultimediaResponse } from '@/actions/multimedia'
 import type { FolderResponse } from '@/actions/folders'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { multimediaActions } from '@/actions/multimedia'
 
 type ViewMode = 'grid' | 'list'
 
@@ -29,8 +29,6 @@ export default function Multimedia() {
   const [viewMode, setViewMode] = useState<ViewMode>('grid')
   const [searchFileName, setSearchFileName] = useState('')
   const [filterFileType, setFilterFileType] = useState('')
-  const [uploadType, setUploadType] = useState<'file' | 'url'>('file')
-  const [externalUrl, setExternalUrl] = useState('')
 
   // Current folder ID from URL
   const currentFolderId = folderId || null
@@ -57,11 +55,6 @@ export default function Multimedia() {
   const [selectedFolder, setSelectedFolder] = useState<FolderResponse | null>(null)
 
   // Form data
-  const [uploadData, setUploadData] = useState({
-    file: null as File | null,
-    altText: '',
-    caption: '',
-  })
   const [editData, setEditData] = useState({
     altText: '',
     caption: '',
@@ -69,8 +62,6 @@ export default function Multimedia() {
   const [newFolderName, setNewFolderName] = useState('')
   const [renameFolderName, setRenameFolderName] = useState('')
   const [moveTargetFolderId, setMoveTargetFolderId] = useState<string | null>(null)
-
-  const fileInputRef = useRef<HTMLInputElement>(null)
 
   // Fetch folder contents (folders + multimedia)
   const { data, isLoading, error } = useFolderContents(currentFolderId, {
@@ -159,72 +150,6 @@ export default function Multimedia() {
       navigate(`/multimedia/folder/${item.id}`)
     }
   }
-
-  // File handlers
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (file) {
-      setUploadData({ ...uploadData, file })
-    }
-  }
-
-  const handleUpload = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!uploadData.file) {
-      toast.error(t("Please select a file"))
-      return
-    }
-
-    const payload: any = {
-      file: uploadData.file,
-      altText: uploadData.altText || undefined,
-      caption: uploadData.caption || undefined,
-    };
-
-    if (currentFolderId) {
-      payload.folderId = currentFolderId;
-    }
-
-    await uploadMutation.mutateAsync(payload);
-  }
-
-  const handleExternalUrlSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    
-    if (!externalUrl?.trim()) {
-      toast.error(t("Enter a valid URL."))
-      return
-    }
-
-    const payload: any = {
-      externalUrl: externalUrl.trim(),
-      altText: uploadData.altText || '',
-      caption: uploadData.caption || '',
-    };
-
-    if (currentFolderId) {
-      payload.folderId = currentFolderId;
-    }
-
-    await uploadMutation.mutateAsync(payload);
-  }
-
-  const queryClient = useQueryClient()
-
-  const uploadMutation = useMutation({
-    mutationFn: multimediaActions.create,
-    onSuccess: () => {
-      toast.success(t("File uploaded successfully!"))
-      setIsUploadModalOpen(false)
-      setExternalUrl('')
-      setUploadData({ file: null, altText: '', caption: '' })
-      queryClient.invalidateQueries({ queryKey: ['folderContents'] })
-    },
-    onError: (error: any) => {
-      console.error('Error subiendo:', error)
-      toast.error(error.response?.data?.error || t("Failed to upload file."))
-    }
-  })
 
   const handleEdit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -318,22 +243,6 @@ export default function Multimedia() {
     return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i]
   }
 
-    const getFileIcon = (media: MultimediaResponse) => {
-    if (media.isExternal || media.fileType === "external_video" || media.externalUrl) {
-      return <VideoIcon className="w-6 h-6 text-purple-500" />
-    }
-
-    if (media.fileType?.startsWith('image')) {return <ImageIcon className="w-6 h-6" />
-    }
-    if (media.fileType?.startsWith('video')) {return <VideoIcon className="w-6 h-6" />
-    }
-    if (media.fileType?.startsWith('audio')) {return <AudioIcon className="w-6 h-6" />
-    }
-    if (media.fileType?.includes('pdf')) {return <DocumentIcon className="w-6 h-6" />
-    }
-    return <FileIcon className="w-6 h-6" />
-  }
-
   return (
     <Layout>
       <div className="space-y-6">
@@ -375,7 +284,7 @@ export default function Multimedia() {
                       : 'text-muted-foreground'
                   }`}
                 >
-                  {crumb.name}
+                  {crumb.id === null ? t('Root') : crumb.name}
                 </button>
               </div>
             ))}
@@ -506,20 +415,8 @@ export default function Multimedia() {
                       className="group relative bg-background border border-border rounded-lg overflow-hidden hover:shadow-lg transition-shadow"
                     >
                       {/* Thumbnail */}
-                      <div className="aspect-square bg-secondary flex items-center justify-center">
-                        {media.isExternal || media.externalUrl ? (
-                          <div className="text-6xl"></div>
-                        ) : media.fileType?.startsWith('image') ? (
-                          <img
-                            src={media.thumbnailUrl || media.originalUrl}
-                            alt={media.altText || media.fileName}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <div className="text-muted-foreground">
-                            {getFileIcon(media)}
-                          </div>
-                        )}
+                      <div className="aspect-square bg-secondary flex items-center justify-center overflow-hidden">
+                        <MediaPreview media={media} />
                       </div>
 
                       {/* Info */}
@@ -556,7 +453,7 @@ export default function Multimedia() {
                           <DeleteIcon className="w-4 h-4 text-red-600" />
                         </button>
                         <a
-                          href={media.isExternal ? media.externalUrl : media.originalUrl}
+                          href={mediaPlayUrl(media)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="p-2 bg-white rounded-full hover:bg-gray-100"
@@ -656,17 +553,7 @@ export default function Multimedia() {
                         <tr key={media.id} className="hover:bg-secondary/50">
                           <td className="px-6 py-4 whitespace-nowrap">
                             <div className="w-12 h-12 bg-secondary rounded flex items-center justify-center overflow-hidden">
-                              {media.fileType.startsWith('image') ? (
-                                <img
-                                  src={media.thumbnailUrl || media.originalUrl}
-                                  alt={media.altText || media.fileName}
-                                  className="w-full h-full object-cover"
-                                />
-                              ) : (
-                                <div className="text-muted-foreground">
-                                  {getFileIcon(media)}
-                                </div>
-                              )}
+                              <MediaPreview media={media} />
                             </div>
                           </td>
                           <td className="px-6 py-4">
@@ -712,7 +599,7 @@ export default function Multimedia() {
                                 <DeleteIcon className="w-5 h-5" />
                               </button>
                               <a
-                                href={media.originalUrl}
+                                href={mediaPlayUrl(media)}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="text-blue-600 hover:text-blue-800"
@@ -749,163 +636,16 @@ export default function Multimedia() {
         </div>
       </div>
 
-      {/* Upload Modal */}
       {isUploadModalOpen && (
         <Modal
           title={t("Upload File or URL")}
-          onClose={() => {
-            setIsUploadModalOpen(false)
-            setUploadData({ file: null, altText: '', caption: '' })
-            setExternalUrl('')
-            setUploadType('file')
-          }}
+          onClose={() => setIsUploadModalOpen(false)}
         >
-          <div className="space-y-6">
-            {/* Toggle File / URL */}
-            <div className="flex border border-border rounded-lg p-1">
-              <button
-                onClick={() => setUploadType('file')}
-                className={`flex-1 py-2 rounded-lg text-sm font-medium transition-all ${
-                  uploadType === 'file' ? 'bg-primary text-primary-foreground' : 'hover:bg-secondary'
-                }`}
-              >
-                {t("Subir Archivo")}
-              </button>
-              <button
-                onClick={() => setUploadType('url')}
-                className={`flex-1 py-2 rounded-lg text-sm font-medium transition-all ${
-                  uploadType === 'url' ? 'bg-primary text-primary-foreground' : 'hover:bg-secondary'
-                }`}
-              >
-                {t("Pegar URL")}
-              </button>
-            </div>
-
-            {uploadType === 'file' ? (
-              <form onSubmit={handleUpload} className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-card-foreground mb-2">
-                    {t("File *")}
-                  </label>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    onChange={handleFileSelect}
-                    required
-                    className="w-full px-4 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                  />
-                  {uploadData.file && (
-                    <p className="text-sm text-muted-foreground mt-2">
-                      {t("Selected:")} {uploadData.file.name} ({formatFileSize(uploadData.file.size)})
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-card-foreground mb-2">
-                    {t("Alt Text")}
-                  </label>
-                  <input
-                    type="text"
-                    value={uploadData.altText}
-                    onChange={(e) => setUploadData({ ...uploadData, altText: e.target.value })}
-                    maxLength={255}
-                    className="w-full px-4 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                    placeholder={t("Describe this image for accessibility")}
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-card-foreground mb-2">
-                    {t("Caption")}
-                  </label>
-                  <textarea
-                    value={uploadData.caption}
-                    onChange={(e) => setUploadData({ ...uploadData, caption: e.target.value })}
-                    maxLength={500}
-                    rows={3}
-                    className="w-full px-4 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                    placeholder={t("Optional caption")}
-                  />
-                </div>
-
-                <div className="flex gap-3 justify-end pt-4 border-t border-border">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsUploadModalOpen(false)
-                      setUploadData({ file: null, altText: '', caption: '' })
-                    }}
-                    className="px-4 py-2 border border-border rounded-lg hover:bg-secondary"
-                  >
-                    {t("Cancel")}
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={uploadMutation.isPending}
-                    className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50"
-                  >
-                    {uploadMutation.isPending ? t("Uploading...") : t("Upload")}
-                  </button>
-                </div>
-              </form>
-            ) : (
-              /* external upload */
-              <form onSubmit={handleExternalUrlSubmit} className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-card-foreground mb-2">
-                    {t("Video URL *")}
-                  </label>
-                  <input
-                    type="url"
-                    value={externalUrl || ''}
-                    onChange={(e) => setExternalUrl(e.target.value)}
-                    placeholder="https://youtube.com/watch?v=..."
-                    className="w-full px-4 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                    required
-                  />
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {t("Ejemplo: https://youtu.be/AVOMZkoahhw")}
-                  </p>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-card-foreground mb-2">
-                    {t("Alt Text")}
-                  </label>
-                  <input
-                    type="text"
-                    value={uploadData.altText}
-                    onChange={(e) => setUploadData({ ...uploadData, altText: e.target.value })}
-                    maxLength={255}
-                    className="w-full px-4 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                    placeholder={t("Describe this video")}
-                  />
-                </div>
-
-                <div className="flex gap-3 justify-end pt-4 border-t border-border">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsUploadModalOpen(false)
-                      setExternalUrl('')
-                      setUploadType('file')
-                    }}
-                    className="px-4 py-2 border border-border rounded-lg hover:bg-secondary"
-                  >
-                    {t("Cancel")}
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={uploadMutation.isPending}
-                    className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50"
-                  >
-                    {uploadMutation.isPending ? t("Adding...") : t("Add Video")}
-                  </button>
-                </div>
-              </form>
-            )}
-          </div>
+          <MediaUploadForm
+            initialFolderId={currentFolderId}
+            onCancel={() => setIsUploadModalOpen(false)}
+            onUploaded={() => setIsUploadModalOpen(false)}
+          />
         </Modal>
       )}
 
@@ -1110,7 +850,7 @@ export default function Multimedia() {
 
             {currentFolderId && (
               <p className="text-sm text-muted-foreground">
-                {t("Creating in:")} {breadcrumbs[breadcrumbs.length - 1]?.name}
+                {t("Creating in:")} {breadcrumbs[breadcrumbs.length - 1]?.id === null ? t('Root') : breadcrumbs[breadcrumbs.length - 1]?.name}
               </p>
             )}
 
@@ -1304,46 +1044,6 @@ function XIcon({ className }: { className?: string }) {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}>
       <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-    </svg>
-  )
-}
-
-function ImageIcon({ className }: { className?: string }) {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
-    </svg>
-  )
-}
-
-function VideoIcon({ className }: { className?: string }) {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}>
-      <path strokeLinecap="round" d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z" />
-    </svg>
-  )
-}
-
-function AudioIcon({ className }: { className?: string }) {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
-    </svg>
-  )
-}
-
-function DocumentIcon({ className }: { className?: string }) {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
-    </svg>
-  )
-}
-
-function FileIcon({ className }: { className?: string }) {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
     </svg>
   )
 }

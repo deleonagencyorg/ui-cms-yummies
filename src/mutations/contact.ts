@@ -1,3 +1,4 @@
+import i18n from '@/i18n'
 import { useMutation, useQueryClient, type UseMutationOptions } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import {
@@ -24,11 +25,11 @@ export const useCreateContact = (
     mutationFn: contactActions.create,
     onSuccess: (...args) => {
       queryClient.invalidateQueries({ queryKey: CONTACT_KEYS.lists() })
-      toast.success('Contact created successfully!')
+      toast.success(i18n.t('Contact created successfully!'))
       options?.onSuccess?.(...args)
     },
     onError: (...args) => {
-      toast.error(extractError(args[0], 'Failed to create contact'))
+      toast.error(extractError(args[0], i18n.t('Failed to create contact')))
       options?.onError?.(...args)
     },
   })
@@ -48,11 +49,11 @@ export const useUpdateContact = (
       const [, variables] = args
       queryClient.invalidateQueries({ queryKey: CONTACT_KEYS.lists() })
       queryClient.invalidateQueries({ queryKey: CONTACT_KEYS.detail(variables.id) })
-      toast.success('Contact updated successfully!')
+      toast.success(i18n.t('Contact updated successfully!'))
       options?.onSuccess?.(...args)
     },
     onError: (...args) => {
-      toast.error(extractError(args[0], 'Failed to update contact'))
+      toast.error(extractError(args[0], i18n.t('Failed to update contact')))
       options?.onError?.(...args)
     },
   })
@@ -69,11 +70,11 @@ export const useDeleteContact = (
       const [, id] = args
       queryClient.invalidateQueries({ queryKey: CONTACT_KEYS.lists() })
       queryClient.removeQueries({ queryKey: CONTACT_KEYS.detail(id) })
-      toast.success('Contact deleted successfully!')
+      toast.success(i18n.t('Contact deleted successfully!'))
       options?.onSuccess?.(...args)
     },
     onError: (...args) => {
-      toast.error(extractError(args[0], 'Failed to delete contact'))
+      toast.error(extractError(args[0], i18n.t('Failed to delete contact')))
       options?.onError?.(...args)
     },
   })

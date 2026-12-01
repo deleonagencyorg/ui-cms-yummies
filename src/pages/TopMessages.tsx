@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { languageLabel, usePrefillLanguage } from '@/lib/contentLanguage'
 import { useState, useMemo } from 'react'
 import Layout from '@/components/Layout'
 import { useLanguages } from '@/queries/languages'
@@ -37,8 +38,8 @@ export function TopMessagesContent() {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
   const [selectedMessage, setSelectedMessage] = useState<TopMessageResponse | null>(null)
   const [formData, setFormData] = useState<TopMessageFormData>(initialFormData)
+  usePrefillLanguage(formData.languageCode, setFormData)
 
-  // Filtros de búsqueda
   const { selectedSiteId } = useSite()
   const [filterLanguageCode, setFilterLanguageCode] = useState<string>('')
 
@@ -49,12 +50,11 @@ export function TopMessagesContent() {
   })
   const { data: languagesData } = useLanguages({ page: 1, pageSize: 100, isActive: true })
 
-  // Mutaciones
   const createMutation = useCreateTopMessage()
   const updateMutation = useUpdateTopMessage()
   const deleteMutation = useDeleteTopMessage()
 
-  // Mapeos rápidos para mostrar nombres en la tabla
+  // Language code to display name for the table.
   const languagesMap = useMemo(() => {
     return new Map(languagesData?.data?.map((l) => [l.code, l.name]) || [])
   }, [languagesData])
@@ -283,7 +283,6 @@ export function TopMessagesContent() {
             </div>
           )}
 
-          {/* Filtros de la tabla */}
           <div className="flex flex-col sm:flex-row gap-4 mb-6 pb-6 border-b border-border">
             <div className="flex-1 max-w-xs">
               <label className="block text-xs font-medium text-muted-foreground mb-1">
@@ -297,7 +296,7 @@ export function TopMessagesContent() {
                 <option value="">{t("Todos los idiomas")}</option>
                 {languagesData?.data?.map((lang) => (
                   <option key={lang.code} value={lang.code}>
-                    {lang.name} ({lang.code})
+                    {languageLabel(lang, t)}
                   </option>
                 ))}
               </select>
@@ -431,7 +430,7 @@ export function TopMessagesContent() {
                 >
                   <option value="">{t("Selecciona un idioma")}</option>
                   {languagesData?.data?.map((lang) => (
-                    <option key={lang.code} value={lang.code}>{lang.name} ({lang.code})</option>
+                    <option key={lang.code} value={lang.code}>{languageLabel(lang, t)}</option>
                   ))}
                 </select>
               </div>
@@ -519,7 +518,7 @@ export function TopMessagesContent() {
                 >
                   <option value="">{t("Selecciona un idioma")}</option>
                   {languagesData?.data?.map((lang) => (
-                    <option key={lang.code} value={lang.code}>{lang.name} ({lang.code})</option>
+                    <option key={lang.code} value={lang.code}>{languageLabel(lang, t)}</option>
                   ))}
                 </select>
               </div>

@@ -1,3 +1,4 @@
+import i18n from '@/i18n'
 import { useMutation, useQueryClient, type UseMutationOptions } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import {
@@ -22,11 +23,11 @@ export const useCreateTopMessage = (
     mutationFn: topMessageActions.create,
     onSuccess: (data, variables, context, mutation) => {
       queryClient.invalidateQueries({ queryKey: TOP_MESSAGE_KEYS.all })
-      toast.success('Top Message created successfully!')
+      toast.success(i18n.t('Top Message created successfully!'))
       options?.onSuccess?.(data, variables, context, mutation)
     },
     onError: (error, variables, context, mutation) => {
-      toast.error(extractError(error, 'Failed to create top message'))
+      toast.error(extractError(error, i18n.t('Failed to create top message')))
       options?.onError?.(error, variables, context, mutation)
     },
   })
@@ -42,11 +43,11 @@ export const useUpdateTopMessage = (
     mutationFn: ({ id, data }) => topMessageActions.update(id, data),
     onSuccess: (data, variables, context, mutation) => {
       queryClient.invalidateQueries({ queryKey: TOP_MESSAGE_KEYS.all })
-      toast.success('Top Message updated successfully!')
+      toast.success(i18n.t('Top Message updated successfully!'))
       options?.onSuccess?.(data, variables, context, mutation)
     },
     onError: (error, variables, context, mutation) => {
-      toast.error(extractError(error, 'Failed to update top message'))
+      toast.error(extractError(error, i18n.t('Failed to update top message')))
       options?.onError?.(error, variables, context, mutation)
     },
   })
@@ -62,11 +63,11 @@ export const useDeleteTopMessage = (
     mutationFn: topMessageActions.delete,
     onSuccess: (data, variables, context, mutation) => {
       queryClient.invalidateQueries({ queryKey: TOP_MESSAGE_KEYS.all })
-      toast.success('Top Message deleted successfully!')
+      toast.success(i18n.t('Top Message deleted successfully!'))
       options?.onSuccess?.(data, variables, context, mutation)
     },
     onError: (error, variables, context, mutation) => {
-      toast.error(extractError(error, 'Failed to delete top message'))
+      toast.error(extractError(error, i18n.t('Failed to delete top message')))
       options?.onError?.(error, variables, context, mutation)
     },
   })

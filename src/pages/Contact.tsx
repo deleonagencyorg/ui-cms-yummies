@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { languageLabel, usePrefillLanguage } from '@/lib/contentLanguage'
 import { useState, useMemo, useEffect } from 'react'
 import Layout from '@/components/Layout'
 import MediaPicker from '@/components/MediaPicker'
@@ -34,8 +35,10 @@ interface FormFieldData {
   required: boolean
 }
 
-interface ContactReasonFieldData extends FormFieldData {
-  options: string[]
+/** Options + select placeholder stay hardcoded on fronts; CMS only edits label/required. */
+interface ContactReasonFieldData {
+  label: string
+  required: boolean
 }
 
 interface OfficeFormItem {
@@ -89,9 +92,7 @@ const emptyFormField = (): FormFieldData => ({
 
 const emptyContactReason = (): ContactReasonFieldData => ({
   label: '',
-  placeholder: '',
   required: false,
-  options: [],
 })
 
 function emptyOffice(index: number): OfficeFormItem {
@@ -165,9 +166,7 @@ function configToFormData(config: ContactConfig): ContactFormData {
       submit: config.form?.submit ?? '',
       contactReason: {
         label: reason?.label ?? '',
-        placeholder: reason?.placeholder ?? '',
         required: reason?.required ?? false,
-        options: reason?.options ?? [],
       },
       fullName: fieldFromApi(config.form?.fullName),
       email: fieldFromApi(config.form?.email),
@@ -225,11 +224,10 @@ function formDataToPayload(
       submit: formData.form.submit,
       contactReason: {
         label: formData.form.contactReason.label,
-        placeholder: formData.form.contactReason.placeholder,
+        // Placeholder + options are hardcoded on all 8 fronts — clear CMS values.
+        placeholder: '',
         required: formData.form.contactReason.required,
-        options: formData.form.contactReason.options
-          .map((option) => option.trim())
-          .filter(Boolean),
+        options: [],
       },
       fullName: { ...formData.form.fullName },
       email: { ...formData.form.email },
@@ -270,6 +268,7 @@ export function ContactPageContent() {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
   const [selectedItem, setSelectedItem] = useState<ContactConfig | null>(null)
   const [formData, setFormData] = useState<ContactFormData>(createInitialFormData())
+  usePrefillLanguage(formData.languageCode, setFormData)
 
   useEffect(() => {
     if (selectedSiteId && !formData.siteId) {
@@ -509,7 +508,7 @@ export function ContactPageContent() {
               <option value="">{t("All languages")}</option>
               {(languagesData?.data || []).map((lang) => (
                 <option key={lang.code} value={lang.code}>
-                  {lang.name} ({lang.nativeName})
+                  {languageLabel(lang, t)}
                 </option>
               ))}
             </select>
@@ -864,7 +863,7 @@ function ContactFormModal({
                   <option value="">{t("Select language")}</option>
                   {languages.map((lang) => (
                     <option key={lang.code} value={lang.code}>
-                      {lang.name} ({lang.nativeName})
+                      {languageLabel(lang, t)}
                     </option>
                   ))}
                 </select>
@@ -915,28 +914,21 @@ function ContactFormModal({
 
             <div className="border border-border rounded-lg p-4 bg-secondary/30 space-y-3">
               <h5 className="text-sm font-medium text-card-foreground">{t("Contact Reason")}</h5>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <TextField
-                  label={t("Label")}
-                  value={formData.form.contactReason.label}
-                  onChange={(value) =>
-                    setFormField('contactReason', {
-                      ...formData.form.contactReason,
-                      label: value,
-                    })
-                  }
-                />
-                <TextField
-                  label={t("Placeholder")}
-                  value={formData.form.contactReason.placeholder}
-                  onChange={(value) =>
-                    setFormField('contactReason', {
-                      ...formData.form.contactReason,
-                      placeholder: value,
-                    })
-                  }
-                />
-              </div>
+              <p className="text-xs text-muted-foreground">
+                {t(
+                  "Select options and the empty-option placeholder stay hardcoded on each site front."
+                )}
+              </p>
+              <TextField
+                label={t("Label")}
+                value={formData.form.contactReason.label}
+                onChange={(value) =>
+                  setFormField('contactReason', {
+                    ...formData.form.contactReason,
+                    label: value,
+                  })
+                }
+              />
               <label className="flex items-center gap-2 text-sm text-card-foreground cursor-pointer">
                 <input
                   type="checkbox"
@@ -951,23 +943,6 @@ function ContactFormModal({
                 />
                 {t("Required")}
               </label>
-              <div>
-                <label className="block text-sm font-medium text-card-foreground mb-2">
-                  {t("Options (one per line)")}
-                </label>
-                <textarea
-                  value={formData.form.contactReason.options.join('\n')}
-                  onChange={(e) =>
-                    setFormField('contactReason', {
-                      ...formData.form.contactReason,
-                      options: e.target.value.split('\n'),
-                    })
-                  }
-                  rows={4}
-                  className="w-full px-4 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                  placeholder={t("Option 1\nOption 2\nOption 3")}
-                />
-              </div>
             </div>
 
             <FormFieldEditor

@@ -5,7 +5,7 @@ import Layout from '@/components/Layout'
 import Tabs, { type TabItem } from '@/components/Tabs'
 import { useLanguages } from '@/queries/languages'
 import { useSiteModules } from '@/lib/siteModules'
-import { ContentLanguageContext } from '@/lib/contentLanguage'
+import { ContentLanguageContext, languageLabel } from '@/lib/contentLanguage'
 
 interface ModulePageProps {
   title: string
@@ -66,7 +66,7 @@ export default function ModulePage({ title, description, tabs, showLanguage = tr
                         : 'bg-card text-muted-foreground hover:bg-secondary'
                     }`}
                   >
-                    {language.nativeName || language.name}
+                    {languageLabel(language, t)}
                   </button>
                 ))}
               </div>

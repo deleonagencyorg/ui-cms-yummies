@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next'
-import { useState, useMemo, useEffect } from 'react'
-import Layout from '@/components/Layout'
+import { languageLabel, useContentLanguage, usePrefillLanguage } from '@/lib/contentLanguage'
+import { useEffect, useMemo, useState } from 'react'
+import ModulePage from '@/components/ModulePage'
 import Pagination from '@/components/Pagination'
 import MediaPicker from '@/components/MediaPicker'
+import MediaPreview from '@/components/MediaPreview'
 import { useSite } from '@/contexts/SiteContext'
 import { usePages } from '@/queries/pages'
 import { useSites } from '@/queries/sites'
@@ -173,15 +175,14 @@ function bannersToPayload(banners: PageBannerFormItem[]): CreatePageBannerReques
   }))
 }
 
-function mediaPreviewUrl(media: MultimediaResponse | null | undefined): string | null {
-  if (!media) return null
-  return media.optimizedUrl || media.originalUrl || media.thumbnailUrl || null
-}
-
-export default function Pages() {
+function PagesPageContent() {
   const { t } = useTranslation()
   const { selectedSiteId } = useSite()
+  const languageCode = useContentLanguage()
   const [page, setPage] = useState(1)
+  useEffect(() => {
+    setPage(1)
+  }, [languageCode])
   const [pageSize, setPageSize] = useState(10)
   const [searchTitle, setSearchTitle] = useState('')
   const [filterStatus, setFilterStatus] = useState('')
@@ -195,7 +196,7 @@ export default function Pages() {
   const [banners, setBanners] = useState<PageBannerFormItem[]>([])
   const [formData, setFormData] = useState<Partial<CreatePageRequest>>({
     siteId: '',
-    languageCode: 'en',
+    languageCode: '',
     title: '',
     slug: '',
     content: '',
@@ -209,6 +210,7 @@ export default function Pages() {
     ogImageId: '',
     status: 'draft',
   })
+  usePrefillLanguage(formData.languageCode, setFormData)
 
   // Auto-set siteId in form when selectedSiteId changes and form is empty
   useEffect(() => {
@@ -223,6 +225,7 @@ export default function Pages() {
     pageSize,
     title: searchTitle || undefined,
     status: filterStatus || undefined,
+    languageCode: languageCode || undefined,
     siteId: selectedSiteId || undefined,
   })
 
@@ -254,7 +257,7 @@ export default function Pages() {
   const resetForm = () => {
     setFormData({
       siteId: selectedSiteId || '',
-      languageCode: 'en',
+      languageCode: '',
       title: '',
       slug: '',
       content: '',
@@ -521,15 +524,11 @@ export default function Pages() {
   }
 
   return (
-    <Layout>
+    <>
       <div className="space-y-6">
         <div className="bg-card rounded-lg shadow-lg border border-border p-6">
           {/* Header */}
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h2 className="text-2xl font-bold text-card-foreground">{t("Pages")}</h2>
-              <p className="text-muted-foreground mt-1">{t("Manage your website pages")}</p>
-            </div>
+          <div className="flex items-center justify-end mb-6">
             <button
               onClick={() => {
                 resetForm()
@@ -690,7 +689,7 @@ export default function Pages() {
                   >
                     {languagesData?.data.map((language) => (
                       <option key={language.code} value={language.code}>
-                        {language.name} ({language.nativeName})
+                        {languageLabel(language, t)}
                       </option>
                     ))}
                   </select>
@@ -1043,7 +1042,19 @@ export default function Pages() {
             : t("Select Image")
         }
       />
-    </Layout>
+    </>
+  )
+}
+
+export default function Pages() {
+  const { t } = useTranslation()
+
+  return (
+    <ModulePage
+      title={t("Pages")}
+      description={t("Manage your website pages")}
+      tabs={[{ key: 'pages', label: t("Pages"), content: <PagesPageContent /> }]}
+    />
   )
 }
 
@@ -1072,7 +1083,6 @@ function MediaField({
   video?: boolean
 }) {
   const { t } = useTranslation()
-  const previewUrl = mediaPreviewUrl(media)
 
   return (
     <div>
@@ -1090,18 +1100,9 @@ function MediaField({
         </button>
         {media && (
           <>
-            {previewUrl && !video && (
-              <img
-                src={previewUrl}
-                alt={label}
-                className="w-12 h-12 object-cover rounded border border-border"
-              />
-            )}
-            {video && (
-              <span className="text-xs text-muted-foreground truncate max-w-[160px]">
-                {media.fileName}
-              </span>
-            )}
+            <div className="w-12 h-12 rounded border border-border overflow-hidden bg-secondary">
+              <MediaPreview media={media} className="w-full h-full object-cover" />
+            </div>
             <button
               type="button"
               onClick={onClear}
@@ -1186,14 +1187,22 @@ function PageBannerCard({
             <ProductBannerInput label={t("Big title")} value={banner.product.hero} onChange={(value) => onChange(index, { product: { ...banner.product, hero: value } })} />
             <div>
               <label className="block text-sm font-medium text-card-foreground mb-2">{t("Color theme")}</label>
-              <select
-                value={banner.product.colorTheme}
-                onChange={(e) => onChange(index, { product: { ...banner.product, colorTheme: e.target.value } })}
-                className="w-full px-4 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-              >
-                <option value="">{t("Red (default)")}</option>
-                <option value="purple">{t("Purple")}</option>
-              </select>
+              <div className="flex gap-2">
+                <input
+                  type="color"
+                  aria-label={t("Color theme")}
+                  value={/^#[0-9a-f]{6}$/i.test(banner.product.colorTheme) ? banner.product.colorTheme : '#230405'}
+                  onChange={(e) => onChange(index, { product: { ...banner.product, colorTheme: e.target.value } })}
+                  className="h-10 w-14 shrink-0 cursor-pointer rounded-lg border border-border bg-background p-1"
+                />
+                <input
+                  type="text"
+                  value={banner.product.colorTheme}
+                  placeholder="#230405"
+                  onChange={(e) => onChange(index, { product: { ...banner.product, colorTheme: e.target.value } })}
+                  className="w-full px-4 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                />
+              </div>
             </div>
             <ProductBannerInput label={t("Top text")} value={banner.product.topText} multiline onChange={(value) => onChange(index, { product: { ...banner.product, topText: value } })} />
             <ProductBannerInput label={t("Left text")} value={banner.product.leftText} multiline onChange={(value) => onChange(index, { product: { ...banner.product, leftText: value } })} />

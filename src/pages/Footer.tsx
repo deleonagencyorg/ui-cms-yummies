@@ -14,13 +14,6 @@ import {
   type FooterTextField,
 } from '@/constants/siteSections'
 
-const PHONE_FIELDS: SectionListField[] = [
-  { name: 'country', label: 'Country', placeholder: 'Guatemala' },
-  { name: 'flag', label: 'Flag', placeholder: '🇬🇹', help: 'Flag emoji shown next to the number.' },
-  { name: 'flagImageId', label: 'Flag image', type: 'image', help: 'Small flag image shown next to the number. Optional.' },
-  { name: 'number', label: 'Phone number', required: true, placeholder: '(+502) 2502-7050' },
-]
-
 const LINK_FIELDS: SectionListField[] = [
   { name: 'label', label: 'Text', required: true, placeholder: 'Contacto' },
   { name: 'url', label: 'Link', required: true, placeholder: '/es/contacto' },
@@ -146,22 +139,5 @@ export default function FooterPage() {
       />
     ),
   })
-  tabs.push({
-    key: 'phones',
-    label: t("Phone numbers by country"),
-    content: (
-      <SectionListEditor
-        title={t("Phone numbers by country")}
-        description={t("Numbers listed in the footer, in this order.")}
-        endpoint={API_ENDPOINTS.SECTION_LISTS.FOOTER_PHONES}
-        fields={PHONE_FIELDS}
-        itemLabel="Phone"
-        addLabel="Add phone number"
-        emptyMessage="There are no phone numbers yet."
-        itemTitle={(item) => [item.flag, item.country].filter(Boolean).join(' ')}
-      />
-    ),
-  })
-
   return <ModulePage title={t("Footer")} description={t("Content shown at the bottom of every page.")} tabs={tabs} />
 }

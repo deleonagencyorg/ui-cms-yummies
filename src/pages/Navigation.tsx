@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { languageLabel, usePrefillLanguage } from '@/lib/contentLanguage'
 import { useState, useMemo, useEffect } from 'react'
 import ModulePage from '@/components/ModulePage'
 import SectionTextsForm from '@/components/SectionTextsForm'
@@ -121,6 +122,7 @@ export function NavigationPageContent() {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
   const [selectedItem, setSelectedItem] = useState<NavigationConfig | null>(null)
   const [formData, setFormData] = useState<NavigationFormData>(createInitialFormData())
+  usePrefillLanguage(formData.languageCode, setFormData)
 
   useEffect(() => {
     if (selectedSiteId && !formData.siteId) {
@@ -321,7 +323,7 @@ export function NavigationPageContent() {
               <option value="">{t("All languages")}</option>
               {(languagesData?.data || []).map((lang) => (
                 <option key={lang.code} value={lang.code}>
-                  {lang.name} ({lang.nativeName})
+                  {languageLabel(lang, t)}
                 </option>
               ))}
             </select>
@@ -571,7 +573,7 @@ function NavigationFormModal({
                 <option value="">{t("Select language")}</option>
                 {languages.map((lang) => (
                   <option key={lang.code} value={lang.code}>
-                    {lang.name} ({lang.nativeName})
+                    {languageLabel(lang, t)}
                   </option>
                 ))}
               </select>

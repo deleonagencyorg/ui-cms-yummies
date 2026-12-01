@@ -1,3 +1,4 @@
+import i18n from '@/i18n'
 import { useMutation, useQueryClient, type UseMutationOptions } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import {
@@ -25,11 +26,11 @@ export const useCreateDescubrenos = (
     mutationFn: descubrenosActions.create,
     onSuccess: (...args) => {
       queryClient.invalidateQueries({ queryKey: DESCUBRENOS_KEYS.lists() })
-      toast.success('Descúbrenos created successfully!')
+      toast.success(i18n.t('Descúbrenos created successfully!'))
       options?.onSuccess?.(...args)
     },
     onError: (...args) => {
-      toast.error(extractError(args[0], 'Failed to create Descúbrenos'))
+      toast.error(extractError(args[0], i18n.t('Failed to create Descúbrenos')))
       options?.onError?.(...args)
     },
   })
@@ -50,11 +51,11 @@ export const useUpdateDescubrenos = (
       const [, variables] = args
       queryClient.invalidateQueries({ queryKey: DESCUBRENOS_KEYS.lists() })
       queryClient.invalidateQueries({ queryKey: DESCUBRENOS_KEYS.detail(variables.id) })
-      toast.success('Descúbrenos updated successfully!')
+      toast.success(i18n.t('Descúbrenos updated successfully!'))
       options?.onSuccess?.(...args)
     },
     onError: (...args) => {
-      toast.error(extractError(args[0], 'Failed to update Descúbrenos'))
+      toast.error(extractError(args[0], i18n.t('Failed to update Descúbrenos')))
       options?.onError?.(...args)
     },
   })
@@ -72,11 +73,11 @@ export const useDeleteDescubrenos = (
       const [, id] = args
       queryClient.invalidateQueries({ queryKey: DESCUBRENOS_KEYS.lists() })
       queryClient.removeQueries({ queryKey: DESCUBRENOS_KEYS.detail(id) })
-      toast.success('Descúbrenos deleted successfully!')
+      toast.success(i18n.t('Descúbrenos deleted successfully!'))
       options?.onSuccess?.(...args)
     },
     onError: (...args) => {
-      toast.error(extractError(args[0], 'Failed to delete Descúbrenos'))
+      toast.error(extractError(args[0], i18n.t('Failed to delete Descúbrenos')))
       options?.onError?.(...args)
     },
   })

@@ -122,22 +122,28 @@ export const API_ENDPOINTS = {
     BY_LANGUAGE: (languageCode: string) => `/modals/language/${languageCode}`,
   },
   SECTION_LISTS: {
-    FOOTER_PHONES: '/footer-phones',
     FOOTER_LINKS: '/footer-links',
     DELIVERY_APPS: '/delivery-apps',
     HEALTH_ICONS: '/health-icons',
     HOME_VIDEOS: '/home-videos',
     ABOUT_TIMELINE: '/about-timeline',
+    NEW_PRODUCT_CHIPS: '/new-product-chips',
+    BRAND_MARKETING_VISUALS: '/brand-marketing-visuals',
   },
   SITE_TEXTS: {
     BASE: '/site-texts',
     BY_ID: (id: string) => `/site-texts/${id}`,
     BY_LANGUAGE: (languageCode: string) => `/site-texts/language/${languageCode}`,
   },
-  ZAMBOS_TRUCK: {
-    BASE: '/zambos-truck',
-    BY_ID: (id: string) => `/zambos-truck/${id}`,
-    BY_LANGUAGE: (languageCode: string) => `/zambos-truck/language/${languageCode}`,
+  FRANCHISES: {
+    BASE: '/franchises',
+    BY_ID: (id: string) => `/franchises/${id}`,
+    BY_LANGUAGE: (languageCode: string) => `/franchises/language/${languageCode}`,
+  },
+  PROMOTIONS: {
+    BASE: '/promotions',
+    PAGE: '/promotions/page',
+    BY_ID: (id: string) => `/promotions/${id}`,
   },
   PRODUCT_CATEGORIES: {
     BASE: '/product-categories',

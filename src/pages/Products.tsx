@@ -1,4 +1,6 @@
-import { useState, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { languageLabel, useContentLanguage, usePrefillLanguage } from '@/lib/contentLanguage'
+import { slugify } from '@/lib/slug'
 import { Link } from 'react-router-dom'
 import ModulePage from '@/components/ModulePage'
 import TextField from '@/components/TextField'
@@ -43,6 +45,7 @@ interface ProductFormData {
   description: string
   available: string
   backgroundImage: string
+  crunchImage: string
   languageCode: string
   sizes: ProductSizeRequest[]
   weight: string[]
@@ -68,6 +71,7 @@ const initialFormData: ProductFormData = {
   description: '',
   available: '',
   backgroundImage: '',
+  crunchImage: '',
   languageCode: '',
   sizes: [],
   weight: [],
@@ -90,13 +94,18 @@ type MediaPickerTarget =
   | { type: 'imageMobile' }
   | { type: 'backgroundImage' }
   | { type: 'available' }
+  | { type: 'crunchImage' }
   | { type: 'sizeImage'; index: number }
 
 export function ProductsPageContent() {
   const { t } = useTranslation()
   const { selectedSiteId } = useSite()
+  const languageCode = useContentLanguage()
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
+  useEffect(() => {
+    setPage(1)
+  }, [languageCode])
   const [searchName, setSearchName] = useState('')
   const [filterBrandId, setFilterBrandId] = useState('')
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
@@ -104,6 +113,7 @@ export function ProductsPageContent() {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
   const [selectedProduct, setSelectedProduct] = useState<ProductResponse | null>(null)
   const [formData, setFormData] = useState<ProductFormData>(initialFormData)
+  usePrefillLanguage(formData.languageCode, setFormData)
 
   // Media picker state
   const [mediaPickerTarget, setMediaPickerTarget] = useState<MediaPickerTarget | null>(null)
@@ -114,6 +124,7 @@ export function ProductsPageContent() {
     pageSize,
     name: searchName || undefined,
     brandId: filterBrandId || undefined,
+    languageCode: languageCode || undefined,
   }, { enabled: !!selectedSiteId })
   const { data: languagesData } = useLanguages({ page: 1, pageSize: 100, isActive: true })
   const { data: brandsData } = useBrands({ page: 1, pageSize: 100 })
@@ -129,11 +140,11 @@ export function ProductsPageContent() {
   const productCategories = categoryData?.data ?? []
   const matchedCategory = productCategories.find(
     (category) =>
-      category.label === formData.category ||
       category.key === formData.category ||
-      category.slug === formData.category
+      category.slug === formData.category ||
+      category.label === formData.category
   )
-  const categoryValue = matchedCategory?.label ?? formData.category
+  const categoryKey = matchedCategory?.key ?? formData.category
   const createMutation = useCreateProduct()
   const updateMutation = useUpdateProduct()
   const deleteMutation = useDeleteProduct()
@@ -153,6 +164,7 @@ export function ProductsPageContent() {
       description: product.description || '',
       available: product.available || '',
       backgroundImage: product.backgroundImage || '',
+      crunchImage: product.crunchImage || '',
       languageCode: product.languageCode,
       sizes: product.sizes?.map((s) => ({ value: s.value, image: s.image })) || [],
       weight: product.weight || [],
@@ -288,13 +300,14 @@ export function ProductsPageContent() {
         image: formData.image || undefined,
         imageMobile: formData.imageMobile || undefined,
         backgroundColor: formData.backgroundColor || undefined,
-        category: categoryValue || undefined,
+        category: categoryKey || undefined,
         headerTextColor: formData.headerTextColor || undefined,
         colorButton: formData.colorButton || undefined,
         textColor: formData.textColor || undefined,
         description: formData.description || undefined,
         available: formData.available || undefined,
         backgroundImage: formData.backgroundImage || undefined,
+        crunchImage: formData.crunchImage || undefined,
         languageCode: formData.languageCode,
         sizes: formData.sizes.length > 0 ? formData.sizes : undefined,
         weight: formData.weight.length > 0 ? formData.weight : undefined,
@@ -327,13 +340,14 @@ export function ProductsPageContent() {
           image: formData.image || undefined,
           imageMobile: formData.imageMobile || undefined,
           backgroundColor: formData.backgroundColor || undefined,
-          category: categoryValue || undefined,
+          category: categoryKey || undefined,
           headerTextColor: formData.headerTextColor || undefined,
           colorButton: formData.colorButton || undefined,
           textColor: formData.textColor || undefined,
           description: formData.description || undefined,
           available: formData.available || undefined,
           backgroundImage: formData.backgroundImage || undefined,
+          crunchImage: formData.crunchImage || undefined,
           languageCode: formData.languageCode,
           sizes: formData.sizes,
           weight: formData.weight,
@@ -375,6 +389,8 @@ export function ProductsPageContent() {
       setFormData((prev) => ({ ...prev, imageMobile: media.originalUrl }))
     } else if (mediaPickerTarget.type === 'backgroundImage') {
       setFormData((prev) => ({ ...prev, backgroundImage: media.originalUrl }))
+    } else if (mediaPickerTarget.type === 'crunchImage') {
+      setFormData((prev) => ({ ...prev, crunchImage: media.originalUrl }))
     } else if (mediaPickerTarget.type === 'available') {
       setFormData((prev) => ({ ...prev, available: media.originalUrl }))
     } else if (mediaPickerTarget.type === 'sizeImage') {
@@ -747,17 +763,17 @@ function ProductFormModal({
   const { t } = useTranslation()
   const matchedCategory = categories.find(
     (category) =>
-      category.label === formData.category ||
       category.key === formData.category ||
-      category.slug === formData.category
+      category.slug === formData.category ||
+      category.label === formData.category
   )
-  const categoryValue = matchedCategory?.label ?? formData.category
+  const categorySelectValue = matchedCategory?.key ?? formData.category
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
       <div className="bg-card rounded-lg shadow-xl max-w-4xl w-full border border-border max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between p-6 border-b border-border sticky top-0 bg-card z-10">
           <h3 className="text-lg font-semibold text-card-foreground">{title}</h3>
-          <button onClick={onClose} className="text-muted-foreground hover:text-foreground">
+          <button type="button" onClick={onClose} aria-label={t("Close")} className="text-muted-foreground hover:text-foreground">
             <XIcon className="w-5 h-5" />
           </button>
         </div>
@@ -775,7 +791,14 @@ function ProductFormModal({
                 <input
                   type="text"
                   value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  onChange={(e) => {
+                    const name = e.target.value
+                    setFormData((prev) => ({
+                      ...prev,
+                      name,
+                      slug: prev.slug === '' || prev.slug === slugify(prev.name) ? slugify(name) : prev.slug,
+                    }))
+                  }}
                   required
                   maxLength={100}
                   className="w-full px-4 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
@@ -827,7 +850,7 @@ function ProductFormModal({
                   <option value="">{t("Select language")}</option>
                   {languages.map((lang) => (
                     <option key={lang.code} value={lang.code}>
-                      {lang.name} ({lang.nativeName})
+                      {languageLabel(lang, t)}
                     </option>
                   ))}
                 </select>
@@ -837,7 +860,7 @@ function ProductFormModal({
                   {t("Category")}
                 </label>
                 <select
-                  value={categoryValue}
+                  value={categorySelectValue}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                   disabled={!formData.languageCode}
                   className="w-full px-4 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
@@ -845,11 +868,11 @@ function ProductFormModal({
                   <option value="">
                     {formData.languageCode ? t("Select a category") : t("Select a language first")}
                   </option>
-                  {categoryValue && !categories.some((category) => category.label === categoryValue) && (
-                    <option value={categoryValue}>{categoryValue}</option>
+                  {categorySelectValue && !categories.some((category) => category.key === categorySelectValue) && (
+                    <option value={categorySelectValue}>{categorySelectValue}</option>
                   )}
                   {categories.map((category) => (
-                    <option key={category.id} value={category.label}>
+                    <option key={category.id} value={category.key}>
                       {category.label}
                     </option>
                   ))}
@@ -858,8 +881,7 @@ function ProductFormModal({
                   {t("Categories are created once in")}{' '}
                   <Link to="/product-categories" className="text-primary font-medium hover:underline">
                     {t('nav.productCategories')}
-                  </Link>
-                  .
+                  </Link>.
                 </p>
               </div>
               <div>
@@ -927,6 +949,13 @@ function ProductFormModal({
                 value={formData.available}
                 onClear={() => setFormData({ ...formData, available: '' })}
                 onSelect={() => onOpenMediaPicker({ type: 'available' })}
+              />
+              <ImageField
+                label={t("Crunch chip image")}
+                value={formData.crunchImage}
+                onClear={() => setFormData({ ...formData, crunchImage: '' })}
+                onSelect={() => onOpenMediaPicker({ type: 'crunchImage' })}
+                help={t("Snack/chip image shown in the crunch block on the product detail page. Different per product.")}
               />
             </div>
           </div>
@@ -1210,11 +1239,13 @@ function ImageField({
   value,
   onClear,
   onSelect,
+  help,
 }: {
   label: string
   value: string
   onClear: () => void
   onSelect: () => void
+  help?: string
 }) {
   const { t } = useTranslation()
   return (
@@ -1246,6 +1277,7 @@ function ImageField({
           </>
         )}
       </div>
+      {help && <p className="text-xs text-muted-foreground mt-1">{help}</p>}
     </div>
   )
 }
@@ -1260,17 +1292,20 @@ function ColorField({
   value: string
   onChange: (v: string) => void
 }) {
+  const fieldId = `color-${label.replace(/\s+/g, '-').toLowerCase()}`
   return (
     <div>
-      <label className="block text-xs font-medium text-muted-foreground mb-1">{label}</label>
+      <label htmlFor={fieldId} className="block text-xs font-medium text-muted-foreground mb-1">{label}</label>
       <div className="flex items-center gap-2">
         <input
           type="color"
+          aria-label={label}
           value={value || '#ffffff'}
           onChange={(e) => onChange(e.target.value)}
           className="w-8 h-8 p-0.5 bg-background border border-border rounded cursor-pointer"
         />
         <input
+          id={fieldId}
           type="text"
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -1283,6 +1318,7 @@ function ColorField({
           <button
             type="button"
             onClick={() => onChange('')}
+            aria-label={label}
             className="text-red-600 hover:text-red-800"
           >
             <XIcon className="w-4 h-4" />
@@ -1303,12 +1339,13 @@ function Modal({
   children: React.ReactNode
   onClose: () => void
 }) {
+  const { t } = useTranslation()
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
       <div className="bg-card rounded-lg shadow-xl max-w-md w-full border border-border">
         <div className="flex items-center justify-between p-6 border-b border-border">
           <h3 className="text-lg font-semibold text-card-foreground">{title}</h3>
-          <button onClick={onClose} className="text-muted-foreground hover:text-foreground">
+          <button type="button" onClick={onClose} aria-label={t("Close")} className="text-muted-foreground hover:text-foreground">
             <XIcon className="w-5 h-5" />
           </button>
         </div>
@@ -1382,7 +1419,7 @@ export default function Products() {
           content: (
             <SectionTextsForm
               title={t("Products page texts")}
-              description={t("Button labels and links used on the product cards and product pages.")}
+              description={t("Shared labels used on product cards and every product detail page. Chip images belong to each product, not here.")}
               fields={PRODUCTS_PAGE_FIELDS}
             />
           ),

@@ -1,3 +1,4 @@
+import i18n from '@/i18n'
 import { useMutation, useQueryClient, type UseMutationOptions } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import {
@@ -22,11 +23,11 @@ export const useCreateBrand = (
     mutationFn: brandActions.create,
     onSuccess: (data, variables, context, mutation) => {
       queryClient.invalidateQueries({ queryKey: BRAND_KEYS.lists() })
-      toast.success('Brand created successfully!')
+      toast.success(i18n.t('Brand created successfully!'))
       options?.onSuccess?.(data, variables, context, mutation)
     },
     onError: (error, variables, context, mutation) => {
-      toast.error(extractError(error, 'Failed to create brand'))
+      toast.error(extractError(error, i18n.t('Failed to create brand')))
       options?.onError?.(error, variables, context, mutation)
     },
   })
@@ -46,11 +47,11 @@ export const useUpdateBrand = (
     onSuccess: (data, variables, context, mutation) => {
       queryClient.invalidateQueries({ queryKey: BRAND_KEYS.lists() })
       queryClient.invalidateQueries({ queryKey: BRAND_KEYS.detail(variables.id) })
-      toast.success('Brand updated successfully!')
+      toast.success(i18n.t('Brand updated successfully!'))
       options?.onSuccess?.(data, variables, context, mutation)
     },
     onError: (error, variables, context, mutation) => {
-      toast.error(extractError(error, 'Failed to update brand'))
+      toast.error(extractError(error, i18n.t('Failed to update brand')))
       options?.onError?.(error, variables, context, mutation)
     },
   })
@@ -67,11 +68,11 @@ export const useDeleteBrand = (
     onSuccess: (data, variables, context, mutation) => {
       queryClient.invalidateQueries({ queryKey: BRAND_KEYS.lists() })
       queryClient.removeQueries({ queryKey: BRAND_KEYS.detail(variables) })
-      toast.success('Brand deleted successfully!')
+      toast.success(i18n.t('Brand deleted successfully!'))
       options?.onSuccess?.(data, variables, context, mutation)
     },
     onError: (error, variables, context, mutation) => {
-      toast.error(extractError(error, 'Failed to delete brand'))
+      toast.error(extractError(error, i18n.t('Failed to delete brand')))
       options?.onError?.(error, variables, context, mutation)
     },
   })

@@ -1,7 +1,9 @@
-import { useState, useMemo } from 'react'
-import Layout from '@/components/Layout'
+import { useEffect, useMemo, useState } from 'react'
+import { languageLabel, useContentLanguage, usePrefillLanguage } from '@/lib/contentLanguage'
+import ModulePage from '@/components/ModulePage'
 import Pagination from '@/components/Pagination'
 import MediaPicker from '@/components/MediaPicker'
+import { MediaUrlPreview } from '@/components/MediaPreview'
 import RichTextEditor from '@/components/RichTextEditor'
 import type { MultimediaResponse } from '@/actions/multimedia'
 import { useTranslation } from 'react-i18next'
@@ -29,6 +31,7 @@ interface NewsFormData {
   imageMobile: string
   video: string
   gallery: string[]
+  galleryMobile: string[]
   content: string
   excerpt: string
   category: string
@@ -48,6 +51,7 @@ const initialFormData: NewsFormData = {
   image: '',
   imageMobile: '',
   gallery: [],
+  galleryMobile: [],
   video: '',
   content: '',
   excerpt: '',
@@ -66,12 +70,17 @@ type MediaPickerTarget =
   | { type: 'imageMobile' }
   | { type: 'video' | 'all' }
   | { type: 'gallery'; index?: number }
+  | { type: 'galleryMobile'; index?: number }
 
-export default function News() {
+function NewsPageContent() {
   const { t } = useTranslation()
   const { selectedSiteId } = useSite()
+  const languageCode = useContentLanguage()
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
+  useEffect(() => {
+    setPage(1)
+  }, [languageCode])
   const [searchTitle, setSearchTitle] = useState('')
   const [filterCategory, setFilterCategory] = useState('')
   const [filterPublished, setFilterPublished] = useState<string>('')
@@ -80,6 +89,7 @@ export default function News() {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
   const [selectedNews, setSelectedNews] = useState<NewsResponse | null>(null)
   const [formData, setFormData] = useState<NewsFormData>(initialFormData)
+  usePrefillLanguage(formData.languageCode, setFormData)
 
   // Media picker state
   const [mediaPickerTarget, setMediaPickerTarget] = useState<MediaPickerTarget | null>(null)
@@ -90,6 +100,7 @@ export default function News() {
     pageSize,
     title: searchTitle || undefined,
     category: filterCategory || undefined,
+    languageCode: languageCode || undefined,
     isPublished: filterPublished === '' ? undefined : filterPublished === 'true',
   }, { enabled: !!selectedSiteId })
   const { data: languagesData } = useLanguages({ page: 1, pageSize: 100, isActive: true })
@@ -108,6 +119,7 @@ export default function News() {
       imageMobile: news.imageMobile || '',
       video: news.video || '',
       gallery: news.gallery || [],
+      galleryMobile: news.galleryMobile || [],
       content: news.content || '',
       excerpt: news.excerpt || '',
       category: news.category || '',
@@ -250,6 +262,7 @@ export default function News() {
         imageMobile: formData.imageMobile || undefined,
         video: formData.video,
         gallery: formData.gallery.length > 0 ? formData.gallery : undefined,
+        galleryMobile: formData.galleryMobile.length > 0 ? formData.galleryMobile : undefined,
         content: formData.content || undefined,
         excerpt: formData.excerpt || undefined,
         category: formData.category || undefined,
@@ -282,6 +295,7 @@ export default function News() {
           imageMobile: formData.imageMobile || undefined,
           video: formData.video,
           gallery: formData.gallery,
+          galleryMobile: formData.galleryMobile,
           content: formData.content || undefined,
           excerpt: formData.excerpt || undefined,
           category: formData.category || undefined,
@@ -325,18 +339,19 @@ export default function News() {
     else if (mediaPickerTarget.type === 'video' || mediaPickerTarget.type === 'all') {
       setFormData((prev) => ({ ...prev, video: media.externalUrl || media.originalUrl }))
     } 
-    else if (mediaPickerTarget.type === 'gallery') {
+    else if (mediaPickerTarget.type === 'gallery' || mediaPickerTarget.type === 'galleryMobile') {
+      const field = mediaPickerTarget.type
       if (mediaPickerTarget.index !== undefined) {
         setFormData((prev) => ({
           ...prev,
-          gallery: prev.gallery.map((g, i) =>
+          [field]: prev[field].map((g, i) =>
             i === mediaPickerTarget.index ? media.originalUrl : g
           ),
         }))
       } else {
         setFormData((prev) => ({
           ...prev,
-          gallery: [...prev.gallery, media.originalUrl],
+          [field]: [...prev[field], media.originalUrl],
         }))
       }
     }
@@ -348,6 +363,13 @@ export default function News() {
     setFormData((prev) => ({
       ...prev,
       gallery: prev.gallery.filter((_, i) => i !== index),
+    }))
+  }
+
+  const removeGalleryMobileImage = (index: number) => {
+    setFormData((prev) => ({
+      ...prev,
+      galleryMobile: prev.galleryMobile.filter((_, i) => i !== index),
     }))
   }
 
@@ -386,19 +408,11 @@ export default function News() {
   const newsCategories = [...new Set((data?.data ?? []).map((item) => item.category).filter(Boolean))]
 
   return (
-    <Layout>
+    <>
       <div className="space-y-6">
         <div className="bg-card rounded-lg shadow-lg border border-border p-6">
           {/* Header */}
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h2 className="text-2xl font-bold text-card-foreground">
-                {t('nav.news')}
-              </h2>
-              <p className="text-muted-foreground mt-1">
-                {t("Manage your news articles")}
-              </p>
-            </div>
+          <div className="flex items-center justify-end mb-6">
             <button
               onClick={() => setIsCreateModalOpen(true)}
               className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors flex items-center gap-2"
@@ -537,6 +551,7 @@ export default function News() {
           brands={brandsData?.data || []}
           onOpenMediaPicker={setMediaPickerTarget}
           onRemoveGalleryImage={removeGalleryImage}
+          onRemoveGalleryMobileImage={removeGalleryMobileImage}
           onAddTag={addTag}
           onRemoveTag={removeTag}
           onUpdateTag={updateTag}
@@ -562,6 +577,7 @@ export default function News() {
           brands={brandsData?.data || []}
           onOpenMediaPicker={setMediaPickerTarget}
           onRemoveGalleryImage={removeGalleryImage}
+          onRemoveGalleryMobileImage={removeGalleryMobileImage}
           onAddTag={addTag}
           onRemoveTag={removeTag}
           onUpdateTag={updateTag}
@@ -611,7 +627,19 @@ export default function News() {
         onSelect={handleMediaSelect}
         title={t("Select Image")}
       />
-    </Layout>
+    </>
+  )
+}
+
+export default function News() {
+  const { t } = useTranslation()
+
+  return (
+    <ModulePage
+      title={t('nav.news')}
+      description={t("Manage your news articles")}
+      tabs={[{ key: 'news', label: t('nav.news'), content: <NewsPageContent /> }]}
+    />
   )
 }
 
@@ -628,6 +656,7 @@ interface NewsFormModalProps {
   brands: { id: string; name: string }[]
   onOpenMediaPicker: (target: MediaPickerTarget) => void
   onRemoveGalleryImage: (index: number) => void
+  onRemoveGalleryMobileImage: (index: number) => void
   onAddTag: () => void
   onRemoveTag: (index: number) => void
   onUpdateTag: (index: number, value: string) => void
@@ -646,6 +675,7 @@ function NewsFormModal({
   brands,
   onOpenMediaPicker,
   onRemoveGalleryImage,
+  onRemoveGalleryMobileImage,
   onAddTag,
   onRemoveTag,
   onUpdateTag,
@@ -709,7 +739,7 @@ function NewsFormModal({
                   <option value="">{t("Select language")}</option>
                   {languages.map((lang) => (
                     <option key={lang.code} value={lang.code}>
-                      {lang.name} ({lang.nativeName})
+                      {languageLabel(lang, t)}
                     </option>
                   ))}
                 </select>
@@ -818,7 +848,7 @@ function NewsFormModal({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-card-foreground mb-2">
-                  {t("Main Image")}
+                  {t("Preview desktop")}
                 </label>
                 <div className="flex items-center gap-3">
                   <button
@@ -849,7 +879,7 @@ function NewsFormModal({
               </div>
               <div>
                 <label className="block text-sm font-medium text-card-foreground mb-2">
-                  {t("Mobile Image")}
+                  {t("Preview mobile")}
                 </label>
                 <div className="flex items-center gap-3">
                   <button
@@ -912,12 +942,17 @@ function NewsFormModal({
                   </button>
                 )}
               </div>
+              {formData.video && (
+                <div className="mt-3 w-full max-w-md aspect-video overflow-hidden rounded-lg border border-border bg-secondary">
+                  <MediaUrlPreview url={formData.video} controls className="w-full h-full object-contain" />
+                </div>
+              )}
             </div>
 
             {/* Gallery */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <label className="block text-sm font-medium text-card-foreground">{t("Gallery")}</label>
+                <label className="block text-sm font-medium text-card-foreground">{t("Gallery desktop")}</label>
                 <button
                   type="button"
                   onClick={() => onOpenMediaPicker({ type: 'gallery' })}
@@ -943,6 +978,44 @@ function NewsFormModal({
                       <button
                         type="button"
                         onClick={() => onRemoveGalleryImage(index)}
+                        className="absolute -top-2 -right-2 p-1 bg-red-600 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        <XIcon className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <label className="block text-sm font-medium text-card-foreground">{t("Gallery mobile")}</label>
+                <button
+                  type="button"
+                  onClick={() => onOpenMediaPicker({ type: 'galleryMobile' })}
+                  className="px-3 py-1 text-sm bg-secondary text-foreground rounded-lg hover:bg-secondary/80 flex items-center gap-1"
+                >
+                  <PlusIcon className="w-4 h-4" />
+                  {t("Add Image")}
+                </button>
+              </div>
+              {formData.galleryMobile.length === 0 ? (
+                <p className="text-sm text-muted-foreground text-center py-4 border border-dashed border-border rounded-lg">
+                  {t("No gallery images added")}
+                </p>
+              ) : (
+                <div className="flex flex-wrap gap-3">
+                  {formData.galleryMobile.map((img, index) => (
+                    <div key={index} className="relative group">
+                      <img
+                        src={img}
+                        alt={`Gallery mobile ${index + 1}`}
+                        className="w-20 h-20 object-cover rounded border border-border"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => onRemoveGalleryMobileImage(index)}
                         className="absolute -top-2 -right-2 p-1 bg-red-600 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
                       >
                         <XIcon className="w-3 h-3" />

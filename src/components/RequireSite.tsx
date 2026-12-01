@@ -13,8 +13,16 @@ interface RequireSiteProps {
 
 export default function RequireSite({ children, modules }: RequireSiteProps) {
   const { selectedSiteId } = useSite()
-  const { selectedSite, isModuleEnabled } = useSiteModules()
+  const { selectedSite, isLoading, isModuleEnabled } = useSiteModules()
   const { t } = useTranslation()
+
+  if (selectedSiteId && (isLoading || !selectedSite)) {
+    return (
+      <Layout>
+        <p className="text-muted-foreground">{t("Loading...")}</p>
+      </Layout>
+    )
+  }
 
   if (!selectedSiteId) {
     return (

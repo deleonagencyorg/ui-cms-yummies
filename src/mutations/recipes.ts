@@ -1,3 +1,4 @@
+import i18n from '@/i18n'
 import { useMutation, useQueryClient, type UseMutationOptions } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import {
@@ -22,11 +23,11 @@ export const useCreateRecipe = (
     mutationFn: recipeActions.create,
     onSuccess: (data, variables, context, mutation) => {
       queryClient.invalidateQueries({ queryKey: RECIPE_KEYS.lists() })
-      toast.success('Recipe created successfully!')
+      toast.success(i18n.t('Recipe created successfully!'))
       options?.onSuccess?.(data, variables, context, mutation)
     },
     onError: (error, variables, context, mutation) => {
-      toast.error(extractError(error, 'Failed to create recipe'))
+      toast.error(extractError(error, i18n.t('Failed to create recipe')))
       options?.onError?.(error, variables, context, mutation)
     },
   })
@@ -46,11 +47,11 @@ export const useUpdateRecipe = (
     onSuccess: (data, variables, context, mutation) => {
       queryClient.invalidateQueries({ queryKey: RECIPE_KEYS.lists() })
       queryClient.invalidateQueries({ queryKey: RECIPE_KEYS.detail(variables.id) })
-      toast.success('Recipe updated successfully!')
+      toast.success(i18n.t('Recipe updated successfully!'))
       options?.onSuccess?.(data, variables, context, mutation)
     },
     onError: (error, variables, context, mutation) => {
-      toast.error(extractError(error, 'Failed to update recipe'))
+      toast.error(extractError(error, i18n.t('Failed to update recipe')))
       options?.onError?.(error, variables, context, mutation)
     },
   })
@@ -67,11 +68,11 @@ export const useDeleteRecipe = (
     onSuccess: (data, variables, context, mutation) => {
       queryClient.invalidateQueries({ queryKey: RECIPE_KEYS.lists() })
       queryClient.removeQueries({ queryKey: RECIPE_KEYS.detail(variables) })
-      toast.success('Recipe deleted successfully!')
+      toast.success(i18n.t('Recipe deleted successfully!'))
       options?.onSuccess?.(data, variables, context, mutation)
     },
     onError: (error, variables, context, mutation) => {
-      toast.error(extractError(error, 'Failed to delete recipe'))
+      toast.error(extractError(error, i18n.t('Failed to delete recipe')))
       options?.onError?.(error, variables, context, mutation)
     },
   })

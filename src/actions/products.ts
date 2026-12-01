@@ -34,6 +34,7 @@ export interface ProductResponse {
   description: string
   available: string
   backgroundImage: string
+  crunchImage: string
   isNew: boolean
   nameDescription?: string
   secondColorButton?: string
@@ -83,6 +84,7 @@ export interface CreateProductRequest {
   description?: string
   available?: string
   backgroundImage?: string
+  crunchImage?: string
   isNew?: boolean
   nameDescription?: string
   secondColorButton?: string
@@ -108,6 +110,7 @@ export interface UpdateProductRequest {
   description?: string
   available?: string
   backgroundImage?: string
+  crunchImage?: string
   isNew?: boolean
   nameDescription?: string
   secondColorButton?: string

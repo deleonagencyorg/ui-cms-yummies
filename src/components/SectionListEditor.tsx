@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import TextField from '@/components/TextField'
 import MediaPicker from '@/components/MediaPicker'
+import { MediaUrlPreview } from '@/components/MediaPreview'
 import { ModuleSection } from '@/components/ModulePage'
 import { useSite } from '@/contexts/SiteContext'
 import { useContentLanguage } from '@/lib/contentLanguage'
@@ -37,13 +38,17 @@ const MEDIA_RELATIONS: Record<string, string> = {
   imageId: 'image',
   mobileImageId: 'mobileImage',
   videoId: 'video',
-  flagImageId: 'flagImage',
   iconId: 'icon',
+  imageChip1Id: 'imageChip1',
+  imageChip2Id: 'imageChip2',
+  imageChip3Id: 'imageChip3',
+  imageChip4Id: 'imageChip4',
+  imageProductPreviewId: 'imageProductPreview',
 }
 
 function mediaUrl(media: MultimediaResponse | undefined): string {
   if (!media) return ''
-  return media.thumbnailUrl || media.originalUrl || ''
+  return media.thumbnailUrl || media.externalUrl || media.originalUrl || ''
 }
 
 function toFormItems(data: Record<string, unknown>[], fields: SectionListField[]): FormItem[] {
@@ -216,9 +221,7 @@ export default function SectionListEditor({
                         <div className="flex items-center gap-3">
                           <div className="w-20 h-20 rounded-lg border border-border bg-secondary overflow-hidden flex items-center justify-center">
                             {preview ? (
-                              field.type === 'video' && !/\.(webp|png|jpe?g|gif|avif)(\?|$)/i.test(preview)
-                                ? <span className="text-xs text-muted-foreground px-1 text-center">{t("Video selected")}</span>
-                                : <img src={preview} alt="" className="w-full h-full object-cover" />
+                              <MediaUrlPreview url={preview} className="w-full h-full object-cover" />
                             ) : (
                               <span className="text-xs text-muted-foreground">{t("None")}</span>
                             )}

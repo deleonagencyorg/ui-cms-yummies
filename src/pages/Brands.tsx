@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react'
+import { languageLabel } from '@/lib/contentLanguage'
 import Layout from '@/components/Layout'
 import Pagination from '@/components/Pagination'
 import MediaPicker from '@/components/MediaPicker'
@@ -836,7 +837,7 @@ function BrandLanguageForm({
             <option value="">{t("Select language")}</option>
             {selectableLanguages.map((lang) => (
               <option key={lang!.code} value={lang!.code}>
-                {lang!.name} ({lang!.nativeName})
+                {languageLabel(lang!, t)}
               </option>
             ))}
           </select>

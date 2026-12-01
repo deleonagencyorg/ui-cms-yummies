@@ -10,8 +10,12 @@ export function useSiteModules() {
   const enabledModules = selectedSite?.enabledModules
 
   const isModuleEnabled = useCallback(
-    (module: SiteModuleKey) => !enabledModules || enabledModules.includes(module),
-    [enabledModules]
+    (module: SiteModuleKey) => {
+      if (!selectedSiteId) return true
+      if (!selectedSite) return false
+      return !enabledModules || enabledModules.includes(module)
+    },
+    [selectedSiteId, selectedSite, enabledModules]
   )
 
   const isPathEnabled = useCallback(
