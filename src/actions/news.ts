@@ -18,6 +18,7 @@ export interface NewsResponse {
   imageMobile: string
   video: string
   gallery: string[]
+  galleryMobile: string[]
   content: string
   excerpt: string
   category: string
@@ -45,6 +46,7 @@ export interface CreateNewsRequest {
   imageMobile?: string
   video?: string
   gallery?: string[]
+  galleryMobile?: string[]
   content?: string
   excerpt?: string
   category?: string
@@ -65,6 +67,7 @@ export interface UpdateNewsRequest {
   imageMobile?: string
   video?: string
   gallery?: string[]
+  galleryMobile?: string[]
   content?: string
   excerpt?: string
   category?: string

@@ -1,3 +1,4 @@
+import i18n from '@/i18n'
 import { useMutation, useQueryClient, type UseMutationOptions } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import {
@@ -24,11 +25,11 @@ export const useCreateFooter = (
     mutationFn: footerActions.create,
     onSuccess: (...args) => {
       queryClient.invalidateQueries({ queryKey: FOOTER_KEYS.lists() })
-      toast.success('Footer created successfully!')
+      toast.success(i18n.t('Footer created successfully!'))
       options?.onSuccess?.(...args)
     },
     onError: (...args) => {
-      toast.error(extractError(args[0], 'Failed to create footer'))
+      toast.error(extractError(args[0], i18n.t('Failed to create footer')))
       options?.onError?.(...args)
     },
   })
@@ -48,11 +49,11 @@ export const useUpdateFooter = (
       const [, variables] = args
       queryClient.invalidateQueries({ queryKey: FOOTER_KEYS.lists() })
       queryClient.invalidateQueries({ queryKey: FOOTER_KEYS.detail(variables.id) })
-      toast.success('Footer updated successfully!')
+      toast.success(i18n.t('Footer updated successfully!'))
       options?.onSuccess?.(...args)
     },
     onError: (...args) => {
-      toast.error(extractError(args[0], 'Failed to update footer'))
+      toast.error(extractError(args[0], i18n.t('Failed to update footer')))
       options?.onError?.(...args)
     },
   })
@@ -69,11 +70,11 @@ export const useDeleteFooter = (
       const [, id] = args
       queryClient.invalidateQueries({ queryKey: FOOTER_KEYS.lists() })
       queryClient.removeQueries({ queryKey: FOOTER_KEYS.detail(id) })
-      toast.success('Footer deleted successfully!')
+      toast.success(i18n.t('Footer deleted successfully!'))
       options?.onSuccess?.(...args)
     },
     onError: (...args) => {
-      toast.error(extractError(args[0], 'Failed to delete footer'))
+      toast.error(extractError(args[0], i18n.t('Failed to delete footer')))
       options?.onError?.(...args)
     },
   })

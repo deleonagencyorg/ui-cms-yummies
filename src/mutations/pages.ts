@@ -1,3 +1,4 @@
+import i18n from '@/i18n'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { pageActions, type CreatePageRequest, type UpdatePageRequest } from '@/actions/pages'
@@ -28,11 +29,11 @@ export const useCreatePage = (options?: UseCreatePageOptions) => {
     mutationFn: (data: CreatePageRequest) => pageActions.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['pages'] })
-      toast.success('Page created successfully!')
+      toast.success(i18n.t('Page created successfully!'))
       options?.onSuccess?.()
     },
     onError: (error: unknown) => {
-      toast.error(extractError(error, 'Failed to create page'))
+      toast.error(extractError(error, i18n.t('Failed to create page')))
       options?.onError?.(error)
     },
   })
@@ -46,11 +47,11 @@ export const useUpdatePage = (options?: UseUpdatePageOptions) => {
       pageActions.update(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['pages'] })
-      toast.success('Page updated successfully!')
+      toast.success(i18n.t('Page updated successfully!'))
       options?.onSuccess?.()
     },
     onError: (error: unknown) => {
-      toast.error(extractError(error, 'Failed to update page'))
+      toast.error(extractError(error, i18n.t('Failed to update page')))
       options?.onError?.(error)
     },
   })
@@ -63,11 +64,11 @@ export const useDeletePage = (options?: UseDeletePageOptions) => {
     mutationFn: (id: string) => pageActions.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['pages'] })
-      toast.success('Page deleted successfully!')
+      toast.success(i18n.t('Page deleted successfully!'))
       options?.onSuccess?.()
     },
     onError: (error: unknown) => {
-      toast.error(extractError(error, 'Failed to delete page'))
+      toast.error(extractError(error, i18n.t('Failed to delete page')))
       options?.onError?.(error)
     },
   })

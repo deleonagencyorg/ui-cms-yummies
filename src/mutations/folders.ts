@@ -1,3 +1,4 @@
+import i18n from '@/i18n'
 import { useMutation, useQueryClient, type UseMutationOptions } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import {
@@ -24,11 +25,11 @@ export const useCreateFolder = (
     onSuccess: async (data, variables, context, mutation) => {
       await queryClient.invalidateQueries({ queryKey: FOLDER_KEYS.lists() })
       await queryClient.invalidateQueries({ queryKey: FOLDER_KEYS.contents() })
-      toast.success('Folder created successfully!')
+      toast.success(i18n.t('Folder created successfully!'))
       options?.onSuccess?.(data, variables, context, mutation)
     },
     onError: (error, variables, context, mutation) => {
-      toast.error(extractError(error, 'Failed to create folder'))
+      toast.error(extractError(error, i18n.t('Failed to create folder')))
       options?.onError?.(error, variables, context, mutation)
     },
   })
@@ -49,11 +50,11 @@ export const useUpdateFolder = (
       await queryClient.invalidateQueries({ queryKey: FOLDER_KEYS.lists() })
       await queryClient.invalidateQueries({ queryKey: FOLDER_KEYS.contents() })
       await queryClient.invalidateQueries({ queryKey: FOLDER_KEYS.detail(variables.id) })
-      toast.success('Folder renamed successfully!')
+      toast.success(i18n.t('Folder renamed successfully!'))
       options?.onSuccess?.(data, variables, context, mutation)
     },
     onError: (error, variables, context, mutation) => {
-      toast.error(extractError(error, 'Failed to rename folder'))
+      toast.error(extractError(error, i18n.t('Failed to rename folder')))
       options?.onError?.(error, variables, context, mutation)
     },
   })
@@ -74,11 +75,11 @@ export const useMoveFolder = (
       await queryClient.invalidateQueries({ queryKey: FOLDER_KEYS.lists() })
       await queryClient.invalidateQueries({ queryKey: FOLDER_KEYS.contents() })
       await queryClient.invalidateQueries({ queryKey: FOLDER_KEYS.detail(variables.id) })
-      toast.success('Folder moved successfully!')
+      toast.success(i18n.t('Folder moved successfully!'))
       options?.onSuccess?.(data, variables, context, mutation)
     },
     onError: (error, variables, context, mutation) => {
-      toast.error(extractError(error, 'Failed to move folder'))
+      toast.error(extractError(error, i18n.t('Failed to move folder')))
       options?.onError?.(error, variables, context, mutation)
     },
   })
@@ -96,11 +97,11 @@ export const useDeleteFolder = (
       await queryClient.invalidateQueries({ queryKey: FOLDER_KEYS.lists() })
       await queryClient.invalidateQueries({ queryKey: FOLDER_KEYS.contents() })
       queryClient.removeQueries({ queryKey: FOLDER_KEYS.detail(variables) })
-      toast.success('Folder deleted successfully!')
+      toast.success(i18n.t('Folder deleted successfully!'))
       options?.onSuccess?.(data, variables, context, mutation)
     },
     onError: (error, variables, context, mutation) => {
-      toast.error(extractError(error, 'Failed to delete folder. Make sure the folder is empty.'))
+      toast.error(extractError(error, i18n.t('Failed to delete folder. Make sure the folder is empty.')))
       options?.onError?.(error, variables, context, mutation)
     },
   })

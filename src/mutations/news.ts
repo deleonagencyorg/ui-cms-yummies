@@ -1,3 +1,4 @@
+import i18n from '@/i18n'
 import { useMutation, useQueryClient, type UseMutationOptions } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import {
@@ -22,11 +23,11 @@ export const useCreateNews = (
     mutationFn: newsActions.create,
     onSuccess: (data, variables, context, mutation) => {
       queryClient.invalidateQueries({ queryKey: NEWS_KEYS.lists() })
-      toast.success('News created successfully!')
+      toast.success(i18n.t('News created successfully!'))
       options?.onSuccess?.(data, variables, context, mutation)
     },
     onError: (error, variables, context, mutation) => {
-      toast.error(extractError(error, 'Failed to create news'))
+      toast.error(extractError(error, i18n.t('Failed to create news')))
       options?.onError?.(error, variables, context, mutation)
     },
   })
@@ -46,11 +47,11 @@ export const useUpdateNews = (
     onSuccess: (data, variables, context, mutation) => {
       queryClient.invalidateQueries({ queryKey: NEWS_KEYS.lists() })
       queryClient.invalidateQueries({ queryKey: NEWS_KEYS.detail(variables.id) })
-      toast.success('News updated successfully!')
+      toast.success(i18n.t('News updated successfully!'))
       options?.onSuccess?.(data, variables, context, mutation)
     },
     onError: (error, variables, context, mutation) => {
-      toast.error(extractError(error, 'Failed to update news'))
+      toast.error(extractError(error, i18n.t('Failed to update news')))
       options?.onError?.(error, variables, context, mutation)
     },
   })
@@ -67,11 +68,11 @@ export const useDeleteNews = (
     onSuccess: (data, variables, context, mutation) => {
       queryClient.invalidateQueries({ queryKey: NEWS_KEYS.lists() })
       queryClient.removeQueries({ queryKey: NEWS_KEYS.detail(variables) })
-      toast.success('News deleted successfully!')
+      toast.success(i18n.t('News deleted successfully!'))
       options?.onSuccess?.(data, variables, context, mutation)
     },
     onError: (error, variables, context, mutation) => {
-      toast.error(extractError(error, 'Failed to delete news'))
+      toast.error(extractError(error, i18n.t('Failed to delete news')))
       options?.onError?.(error, variables, context, mutation)
     },
   })

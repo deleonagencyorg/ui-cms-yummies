@@ -1,3 +1,4 @@
+import i18n from '@/i18n'
 import { useMutation, useQueryClient, type UseMutationOptions } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import {
@@ -21,11 +22,11 @@ export const useCreateGalleryImage = (
     mutationFn: galleryActions.create,
     onSuccess: (...args) => {
       queryClient.invalidateQueries({ queryKey: GALLERY_KEYS.lists() })
-      toast.success('Gallery image created successfully!')
+      toast.success(i18n.t('Gallery image created successfully!'))
       options?.onSuccess?.(...args)
     },
     onError: (...args) => {
-      toast.error(extractError(args[0], 'Failed to create gallery image'))
+      toast.error(extractError(args[0], i18n.t('Failed to create gallery image')))
       options?.onError?.(...args)
     },
   })
@@ -45,11 +46,11 @@ export const useUpdateGalleryImage = (
       const [, variables] = args
       queryClient.invalidateQueries({ queryKey: GALLERY_KEYS.lists() })
       queryClient.invalidateQueries({ queryKey: GALLERY_KEYS.detail(variables.id) })
-      toast.success('Gallery image updated successfully!')
+      toast.success(i18n.t('Gallery image updated successfully!'))
       options?.onSuccess?.(...args)
     },
     onError: (...args) => {
-      toast.error(extractError(args[0], 'Failed to update gallery image'))
+      toast.error(extractError(args[0], i18n.t('Failed to update gallery image')))
       options?.onError?.(...args)
     },
   })
@@ -66,11 +67,11 @@ export const useDeleteGalleryImage = (
       const [, id] = args
       queryClient.invalidateQueries({ queryKey: GALLERY_KEYS.lists() })
       queryClient.removeQueries({ queryKey: GALLERY_KEYS.detail(id) })
-      toast.success('Gallery image deleted successfully!')
+      toast.success(i18n.t('Gallery image deleted successfully!'))
       options?.onSuccess?.(...args)
     },
     onError: (...args) => {
-      toast.error(extractError(args[0], 'Failed to delete gallery image'))
+      toast.error(extractError(args[0], i18n.t('Failed to delete gallery image')))
       options?.onError?.(...args)
     },
   })

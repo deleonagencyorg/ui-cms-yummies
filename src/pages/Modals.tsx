@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { languageLabel, usePrefillLanguage } from '@/lib/contentLanguage'
 import { useState, useMemo, useEffect } from 'react'
 import Layout from '@/components/Layout'
 import Pagination from '@/components/Pagination'
@@ -92,6 +93,7 @@ export default function ModalsPage() {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
   const [selectedItem, setSelectedItem] = useState<ModalConfig | null>(null)
   const [formData, setFormData] = useState<ModalFormData>(createInitialFormData())
+  usePrefillLanguage(formData.languageCode, setFormData)
   const [isMediaPickerOpen, setIsMediaPickerOpen] = useState(false)
 
   useEffect(() => {
@@ -283,7 +285,7 @@ export default function ModalsPage() {
               <option value="">{t("All languages")}</option>
               {(languagesData?.data || []).map((lang) => (
                 <option key={lang.code} value={lang.code}>
-                  {lang.name} ({lang.nativeName})
+                  {languageLabel(lang, t)}
                 </option>
               ))}
             </select>
@@ -497,7 +499,7 @@ function ModalFormModal({
                 <option value="">{t("Select language")}</option>
                 {languages.map((lang) => (
                   <option key={lang.code} value={lang.code}>
-                    {lang.name} ({lang.nativeName})
+                    {languageLabel(lang, t)}
                   </option>
                 ))}
               </select>

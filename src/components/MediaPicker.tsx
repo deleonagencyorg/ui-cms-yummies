@@ -3,6 +3,8 @@ import { useState, useEffect } from 'react'
 import { useFolderContents, useFolderById } from '@/queries/folders'
 import type { MultimediaResponse } from '@/actions/multimedia'
 import type { FolderResponse } from '@/actions/folders'
+import MediaPreview from '@/components/MediaPreview'
+import MediaUploadForm from '@/components/MediaUploadForm'
 
 export type MediaUrlVariant = 'original' | 'thumbnail' | 'seo'
 
@@ -20,8 +22,9 @@ interface BreadcrumbItem {
   name: string
 }
 
-export default function MediaPicker({ isOpen, onClose, onSelect, title = 'Select Media' }: MediaPickerProps) {
+export default function MediaPicker({ isOpen, onClose, onSelect, title = 'Select Media', type }: MediaPickerProps) {
   const { t } = useTranslation()
+  const [mode, setMode] = useState<'library' | 'upload'>('library')
   const [page, setPage] = useState(1)
   const [pageSize] = useState(24)
   const [searchFileName, setSearchFileName] = useState('')
@@ -81,6 +84,7 @@ export default function MediaPicker({ isOpen, onClose, onSelect, title = 'Select
     setCurrentFolderId(null)
     setSearchFileName('')
     setPage(1)
+    setMode('library')
     setBreadcrumbs([{ id: null, name: 'Root' }])
     onClose()
   }
@@ -99,56 +103,8 @@ export default function MediaPicker({ isOpen, onClose, onSelect, title = 'Select
     return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i]
   }
 
-  // preview videos externos
-    const getMediaPreview = (media: MultimediaResponse) => {
-    if (media.provider === 'youtube' && media.thumbnailUrl) {
-      return (
-        <img
-          src={media.thumbnailUrl}
-          alt={media.altText || media.fileName}
-          className="w-full h-full object-cover"
-        />
-      )
-    }
-
-    // external videos
-    if (media.isExternal || media.externalUrl) {
-      return (
-        <div className="w-full h-full  flex flex-col items-center justify-center p-4 text-center relative">
-          <p className="text-[10px] text-white/70 mt-1">
-            {media.provider?.toUpperCase() || t("VIDEO")}
-          </p>
-        </div>
-      )
-    }
-    if (media.fileType?.startsWith('image')) {
-      return (
-        <img
-          src={media.thumbnailUrl || media.originalUrl}
-          alt={media.altText || media.fileName}
-          className="w-full h-full object-cover"
-        />
-      )
-    }
-
-    // local videos
-    if (media.fileType?.startsWith('video')) {
-      return (
-        <div className="w-full h-full  flex items-center justify-center">
-          <div className="text-center">
-            <p className="text-xs text-white">{t("VIDEO")}</p>
-          </div>
-        </div>
-      )
-    }
-
-    // Default
-    return (
-      <div className="text-muted-foreground flex items-center justify-center h-full">
-        <FileIcon className="w-12 h-12" />
-      </div>
-    )
-  }
+  const accept = type === 'video' ? 'video/*' : type === 'image' || type === 'gallery' ? 'image/*' : undefined
+  const allowUrl = type !== 'image' && type !== 'gallery'
 
   return (
     <div className="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4">
@@ -164,6 +120,40 @@ export default function MediaPicker({ isOpen, onClose, onSelect, title = 'Select
           </button>
         </div>
 
+        <div className="px-6 pt-4 flex border border-transparent">
+          <div className="flex border border-border rounded-lg p-1 w-full">
+            <button
+              type="button"
+              onClick={() => setMode('library')}
+              className={`flex-1 py-2 rounded-lg text-sm font-medium ${mode === 'library' ? 'bg-primary text-primary-foreground' : 'hover:bg-secondary'}`}
+            >
+              {t('Library')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode('upload')}
+              className={`flex-1 py-2 rounded-lg text-sm font-medium ${mode === 'upload' ? 'bg-primary text-primary-foreground' : 'hover:bg-secondary'}`}
+            >
+              {t('Upload File')}
+            </button>
+          </div>
+        </div>
+
+        {mode === 'upload' ? (
+          <div className="p-6 overflow-y-auto">
+            <MediaUploadForm
+              initialFolderId={currentFolderId}
+              accept={accept}
+              allowUrl={allowUrl}
+              onCancel={resetAndClose}
+              onUploaded={(media) => {
+                onSelect(media, 'original')
+                resetAndClose()
+              }}
+            />
+          </div>
+        ) : (
+        <>
         {/* Breadcrumbs + Search */}
         <div className="p-4 border-b border-border space-y-3">
           {/* Breadcrumbs */}
@@ -243,7 +233,7 @@ export default function MediaPicker({ isOpen, onClose, onSelect, title = 'Select
                   }`}
                 >
                   <div className="aspect-square bg-secondary flex items-center justify-center overflow-hidden">
-                    {getMediaPreview(media)}
+                    <MediaPreview media={media} />
                   </div>
                   <div className="p-2">
                     <p className="text-xs font-medium text-card-foreground truncate" title={media.fileName}>
@@ -288,25 +278,7 @@ export default function MediaPicker({ isOpen, onClose, onSelect, title = 'Select
             <div className="flex gap-6">
               <div className="flex-shrink-0">
                 <div className="w-32 h-32 bg-secondary rounded-lg flex items-center justify-center overflow-hidden border border-border">
-                  {selectedMedia.isExternal || selectedMedia.externalUrl ? (
-                    selectedMedia.thumbnailUrl ? (
-                      <img
-                        src={selectedMedia.thumbnailUrl}
-                        alt={selectedMedia.fileName}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="text-6xl"></div>
-                    )
-                  ) : selectedMedia.fileType?.startsWith('image') ? (
-                    <img
-                      src={selectedMedia.thumbnailUrl || selectedMedia.originalUrl}
-                      alt={selectedMedia.altText || selectedMedia.fileName}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <FileIcon className="w-12 h-12 text-muted-foreground" />
-                  )}
+                  <MediaPreview media={selectedMedia} controls />
                 </div>
               </div>
               <div className="flex-1 min-w-0">
@@ -353,6 +325,8 @@ export default function MediaPicker({ isOpen, onClose, onSelect, title = 'Select
             {t("Select")}
           </button>
         </div>
+        </>
+        )}
       </div>
     </div>
   )
@@ -362,14 +336,6 @@ function XIcon({ className }: { className?: string }) {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}>
       <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-    </svg>
-  )
-}
-
-function FileIcon({ className }: { className?: string }) {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
     </svg>
   )
 }

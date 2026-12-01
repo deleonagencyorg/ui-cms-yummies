@@ -1,3 +1,4 @@
+import i18n from '@/i18n'
 import { useMutation, useQueryClient, type UseMutationOptions } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import {
@@ -22,11 +23,11 @@ export const useCreateJobTitle = (
     mutationFn: jobTitleActions.create,
     onSuccess: (data, variables, context, mutation) => {
       queryClient.invalidateQueries({ queryKey: JOB_TITLE_KEYS.lists() })
-      toast.success('Job Title created successfully!')
+      toast.success(i18n.t('Job Title created successfully!'))
       options?.onSuccess?.(data, variables, context, mutation)
     },
     onError: (error, variables, context, mutation) => {
-      toast.error(extractError(error, 'Failed to create job title'))
+      toast.error(extractError(error, i18n.t('Failed to create job title')))
       options?.onError?.(error, variables, context, mutation)
     },
   })
@@ -46,11 +47,11 @@ export const useUpdateJobTitle = (
     onSuccess: (data, variables, context, mutation) => {
       queryClient.invalidateQueries({ queryKey: JOB_TITLE_KEYS.lists() })
       queryClient.invalidateQueries({ queryKey: JOB_TITLE_KEYS.detail(variables.id) })
-      toast.success('Job Title updated successfully!')
+      toast.success(i18n.t('Job Title updated successfully!'))
       options?.onSuccess?.(data, variables, context, mutation)
     },
     onError: (error, variables, context, mutation) => {
-      toast.error(extractError(error, 'Failed to update job title'))
+      toast.error(extractError(error, i18n.t('Failed to update job title')))
       options?.onError?.(error, variables, context, mutation)
     },
   })
@@ -67,11 +68,11 @@ export const useDeleteJobTitle = (
     onSuccess: (data, variables, context, mutation) => {
       queryClient.invalidateQueries({ queryKey: JOB_TITLE_KEYS.lists() })
       queryClient.removeQueries({ queryKey: JOB_TITLE_KEYS.detail(variables) })
-      toast.success('Job Title deleted successfully!')
+      toast.success(i18n.t('Job Title deleted successfully!'))
       options?.onSuccess?.(data, variables, context, mutation)
     },
     onError: (error, variables, context, mutation) => {
-      toast.error(extractError(error, 'Failed to delete job title'))
+      toast.error(extractError(error, i18n.t('Failed to delete job title')))
       options?.onError?.(error, variables, context, mutation)
     },
   })

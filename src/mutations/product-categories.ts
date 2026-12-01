@@ -1,3 +1,4 @@
+import i18n from '@/i18n'
 import { useMutation, useQueryClient, type UseMutationOptions } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import {
@@ -24,11 +25,11 @@ export const useCreateProductCategory = (
     mutationFn: productCategoryActions.create,
     onSuccess: (...args) => {
       queryClient.invalidateQueries({ queryKey: PRODUCT_CATEGORY_KEYS.lists() })
-      toast.success('Product category created successfully!')
+      toast.success(i18n.t('Product category created successfully!'))
       options?.onSuccess?.(...args)
     },
     onError: (...args) => {
-      toast.error(extractError(args[0], 'Failed to create product category'))
+      toast.error(extractError(args[0], i18n.t('Failed to create product category')))
       options?.onError?.(...args)
     },
   })
@@ -48,11 +49,11 @@ export const useUpdateProductCategory = (
       const [, variables] = args
       queryClient.invalidateQueries({ queryKey: PRODUCT_CATEGORY_KEYS.lists() })
       queryClient.invalidateQueries({ queryKey: PRODUCT_CATEGORY_KEYS.detail(variables.id) })
-      toast.success('Product category updated successfully!')
+      toast.success(i18n.t('Product category updated successfully!'))
       options?.onSuccess?.(...args)
     },
     onError: (...args) => {
-      toast.error(extractError(args[0], 'Failed to update product category'))
+      toast.error(extractError(args[0], i18n.t('Failed to update product category')))
       options?.onError?.(...args)
     },
   })
@@ -69,11 +70,11 @@ export const useDeleteProductCategory = (
       const [, id] = args
       queryClient.invalidateQueries({ queryKey: PRODUCT_CATEGORY_KEYS.lists() })
       queryClient.removeQueries({ queryKey: PRODUCT_CATEGORY_KEYS.detail(id) })
-      toast.success('Product category deleted successfully!')
+      toast.success(i18n.t('Product category deleted successfully!'))
       options?.onSuccess?.(...args)
     },
     onError: (...args) => {
-      toast.error(extractError(args[0], 'Failed to delete product category'))
+      toast.error(extractError(args[0], i18n.t('Failed to delete product category')))
       options?.onError?.(...args)
     },
   })

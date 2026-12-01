@@ -22,10 +22,26 @@ const DELIVERY_APP_FIELDS: SectionListField[] = [
   { name: 'iconId', label: 'Logo', type: 'image' },
 ]
 
+const NEW_PRODUCT_CHIP_FIELDS: SectionListField[] = [
+  { name: 'imageId', label: 'Chip image', type: 'image', required: true, help: 'Floating chip shown around the new products carousel.' },
+]
+
+const BRAND_MARKETING_FIELDS: SectionListField[] = [
+  { name: 'brandSlug', label: 'Brand slug', required: true, placeholder: 'taqueritos', help: 'Must match the brand slug exactly.' },
+  { name: 'imageId', label: 'Hero image (desktop)', type: 'image', required: true },
+  { name: 'mobileImageId', label: 'Hero image (mobile)', type: 'image' },
+  { name: 'imageChip1Id', label: 'Chip 1', type: 'image', required: true, help: 'Main floating chip used on Home and Brands.' },
+  { name: 'imageChip2Id', label: 'Chip 2', type: 'image' },
+  { name: 'imageChip3Id', label: 'Chip 3', type: 'image' },
+  { name: 'imageChip4Id', label: 'Chip 4', type: 'image' },
+  { name: 'imageProductPreviewId', label: 'Product preview fallback', type: 'image', help: 'Shown on Brands when the brand has no products yet.' },
+]
+
 export default function HomeContent() {
   const { t } = useTranslation()
   const { selectedSite, isModuleEnabled } = useSiteModules()
   const sections = (selectedSite?.homeSections ?? []).filter((id) => HOME_SECTION_OPTIONS.some((option) => option.key === id))
+  const isSnacksyummies = selectedSite?.template === 'snacksyummies'
 
   const extras: Record<string, ReactNode> = {
     videos: (
@@ -66,6 +82,30 @@ export default function HomeContent() {
         itemTitle={(item) => item.name}
       />
     ),
+    newProducts: isSnacksyummies ? (
+      <SectionListEditor
+        title={t("Floating chips")}
+        description={t("Decorative chips around the new products carousel, in this order.")}
+        endpoint={API_ENDPOINTS.SECTION_LISTS.NEW_PRODUCT_CHIPS}
+        fields={NEW_PRODUCT_CHIP_FIELDS}
+        itemLabel="Chip"
+        addLabel="Add chip"
+        emptyMessage="There are no floating chips yet."
+        itemTitle={() => ''}
+      />
+    ) : null,
+    brands: isSnacksyummies ? (
+      <SectionListEditor
+        title={t("Brand marketing images")}
+        description={t("Hero and chip images merged onto each brand by slug for Home and Brands.")}
+        endpoint={API_ENDPOINTS.SECTION_LISTS.BRAND_MARKETING_VISUALS}
+        fields={BRAND_MARKETING_FIELDS}
+        itemLabel="Brand"
+        addLabel="Add brand visuals"
+        emptyMessage="There are no brand marketing images yet."
+        itemTitle={(item) => item.brandSlug}
+      />
+    ) : null,
     games: <CappyGamesForm />,
     backToSchool: <CappyBackToSchoolForm />,
     gallery: isModuleEnabled('gallery') ? (

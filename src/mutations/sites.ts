@@ -1,3 +1,4 @@
+import i18n from '@/i18n'
 import { useMutation, useQueryClient, type UseMutationOptions } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import {
@@ -22,11 +23,11 @@ export const useCreateSite = (
     mutationFn: siteActions.create,
     onSuccess: async (data, variables, context, mutation) => {
       await queryClient.invalidateQueries({ queryKey: SITE_KEYS.lists() })
-      toast.success('Site created successfully!')
+      toast.success(i18n.t('Site created successfully!'))
       options?.onSuccess?.(data, variables, context, mutation)
     },
     onError: (error, variables, context, mutation) => {
-      toast.error(extractError(error, 'Failed to create site'))
+      toast.error(extractError(error, i18n.t('Failed to create site')))
       options?.onError?.(error, variables, context, mutation)
     },
   })
@@ -46,11 +47,11 @@ export const useUpdateSite = (
     onSuccess: async (data, variables, context, mutation) => {
       await queryClient.invalidateQueries({ queryKey: SITE_KEYS.lists() })
       await queryClient.invalidateQueries({ queryKey: SITE_KEYS.detail(variables.id) })
-      toast.success('Site updated successfully!')
+      toast.success(i18n.t('Site updated successfully!'))
       options?.onSuccess?.(data, variables, context, mutation)
     },
     onError: (error, variables, context, mutation) => {
-      toast.error(extractError(error, 'Failed to update site'))
+      toast.error(extractError(error, i18n.t('Failed to update site')))
       options?.onError?.(error, variables, context, mutation)
     },
   })
@@ -67,11 +68,11 @@ export const useDeleteSite = (
     onSuccess: async (data, variables, context, mutation) => {
       await queryClient.invalidateQueries({ queryKey: SITE_KEYS.lists() })
       queryClient.removeQueries({ queryKey: SITE_KEYS.detail(variables) })
-      toast.success('Site deleted successfully!')
+      toast.success(i18n.t('Site deleted successfully!'))
       options?.onSuccess?.(data, variables, context, mutation)
     },
     onError: (error, variables, context, mutation) => {
-      toast.error(extractError(error, 'Failed to delete site'))
+      toast.error(extractError(error, i18n.t('Failed to delete site')))
       options?.onError?.(error, variables, context, mutation)
     },
   })

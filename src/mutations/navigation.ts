@@ -1,3 +1,4 @@
+import i18n from '@/i18n'
 import { useMutation, useQueryClient, type UseMutationOptions } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import {
@@ -24,11 +25,11 @@ export const useCreateNavigation = (
     mutationFn: navigationActions.create,
     onSuccess: (...args) => {
       queryClient.invalidateQueries({ queryKey: NAVIGATION_KEYS.lists() })
-      toast.success('Navigation created successfully!')
+      toast.success(i18n.t('Navigation created successfully!'))
       options?.onSuccess?.(...args)
     },
     onError: (...args) => {
-      toast.error(extractError(args[0], 'Failed to create navigation'))
+      toast.error(extractError(args[0], i18n.t('Failed to create navigation')))
       options?.onError?.(...args)
     },
   })
@@ -48,11 +49,11 @@ export const useUpdateNavigation = (
       const [, variables] = args
       queryClient.invalidateQueries({ queryKey: NAVIGATION_KEYS.lists() })
       queryClient.invalidateQueries({ queryKey: NAVIGATION_KEYS.detail(variables.id) })
-      toast.success('Navigation updated successfully!')
+      toast.success(i18n.t('Navigation updated successfully!'))
       options?.onSuccess?.(...args)
     },
     onError: (...args) => {
-      toast.error(extractError(args[0], 'Failed to update navigation'))
+      toast.error(extractError(args[0], i18n.t('Failed to update navigation')))
       options?.onError?.(...args)
     },
   })
@@ -69,11 +70,11 @@ export const useDeleteNavigation = (
       const [, id] = args
       queryClient.invalidateQueries({ queryKey: NAVIGATION_KEYS.lists() })
       queryClient.removeQueries({ queryKey: NAVIGATION_KEYS.detail(id) })
-      toast.success('Navigation deleted successfully!')
+      toast.success(i18n.t('Navigation deleted successfully!'))
       options?.onSuccess?.(...args)
     },
     onError: (...args) => {
-      toast.error(extractError(args[0], 'Failed to delete navigation'))
+      toast.error(extractError(args[0], i18n.t('Failed to delete navigation')))
       options?.onError?.(...args)
     },
   })

@@ -33,7 +33,9 @@ const AVAILABLE_SCOPES = [
   'about_us',
   'messages',
   'not_found',
-  'zambos_truck',
+  'franchises',
+  'promotions',
+  'site_texts',
   'gallery',
   'product_categories',
 ] as const

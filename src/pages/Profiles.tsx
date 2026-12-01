@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react'
 import Layout from '@/components/Layout'
 import Pagination from '@/components/Pagination'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 import { useProfiles } from '@/queries/profiles'
 import { useCreateProfile, useUpdateProfile, useDeleteProfile } from '@/mutations/profiles'
 import { useJobTitles } from '@/queries/job-titles'
@@ -164,10 +165,14 @@ export default function Profiles() {
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!formData.password || formData.password.length < 6) {
+      toast.error(t("Password must be at least 6 characters"))
+      return
+    }
     try {
       await createMutation.mutateAsync({
         email: formData.email!,
-        password: formData.password || null,
+        password: formData.password,
         firstName: formData.firstName!,
         lastName: formData.lastName!,
         avatar: formData.avatar || null,
@@ -415,17 +420,18 @@ export default function Profiles() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-card-foreground mb-2">
-                    {t("Password (Optional)")}
+                    {t("Password")}
                   </label>
                   <input
                     type="password"
                     value={formData.password || ''}
                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                    required
                     minLength={6}
                     className="w-full px-4 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                     placeholder="••••••••"
                   />
-                  <p className="text-xs text-muted-foreground mt-1">{t("Leave blank to generate a random password")}</p>
+                  <p className="text-xs text-muted-foreground mt-1">{t("At least 6 characters")}</p>
                 </div>
               </div>
             </div>

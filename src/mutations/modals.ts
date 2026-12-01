@@ -1,3 +1,4 @@
+import i18n from '@/i18n'
 import { useMutation, useQueryClient, type UseMutationOptions } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import {
@@ -21,11 +22,11 @@ export const useCreateModal = (
     mutationFn: modalActions.create,
     onSuccess: (...args) => {
       queryClient.invalidateQueries({ queryKey: MODAL_KEYS.lists() })
-      toast.success('Modal created successfully!')
+      toast.success(i18n.t('Modal created successfully!'))
       options?.onSuccess?.(...args)
     },
     onError: (...args) => {
-      toast.error(extractError(args[0], 'Failed to create modal'))
+      toast.error(extractError(args[0], i18n.t('Failed to create modal')))
       options?.onError?.(...args)
     },
   })
@@ -45,11 +46,11 @@ export const useUpdateModal = (
       const [, variables] = args
       queryClient.invalidateQueries({ queryKey: MODAL_KEYS.lists() })
       queryClient.invalidateQueries({ queryKey: MODAL_KEYS.detail(variables.id) })
-      toast.success('Modal updated successfully!')
+      toast.success(i18n.t('Modal updated successfully!'))
       options?.onSuccess?.(...args)
     },
     onError: (...args) => {
-      toast.error(extractError(args[0], 'Failed to update modal'))
+      toast.error(extractError(args[0], i18n.t('Failed to update modal')))
       options?.onError?.(...args)
     },
   })
@@ -66,11 +67,11 @@ export const useDeleteModal = (
       const [, id] = args
       queryClient.invalidateQueries({ queryKey: MODAL_KEYS.lists() })
       queryClient.removeQueries({ queryKey: MODAL_KEYS.detail(id) })
-      toast.success('Modal deleted successfully!')
+      toast.success(i18n.t('Modal deleted successfully!'))
       options?.onSuccess?.(...args)
     },
     onError: (...args) => {
-      toast.error(extractError(args[0], 'Failed to delete modal'))
+      toast.error(extractError(args[0], i18n.t('Failed to delete modal')))
       options?.onError?.(...args)
     },
   })

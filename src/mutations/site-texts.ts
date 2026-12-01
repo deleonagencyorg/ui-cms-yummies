@@ -1,3 +1,4 @@
+import i18n from '@/i18n'
 import { useMutation, useQueryClient, type UseMutationOptions } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import {
@@ -21,11 +22,11 @@ export const useCreateSiteText = (
     mutationFn: siteTextActions.create,
     onSuccess: (...args) => {
       queryClient.invalidateQueries({ queryKey: SITE_TEXT_KEYS.lists() })
-      toast.success('Site Text created successfully!')
+      toast.success(i18n.t('Site Text created successfully!'))
       options?.onSuccess?.(...args)
     },
     onError: (...args) => {
-      toast.error(extractError(args[0], 'Failed to create site text'))
+      toast.error(extractError(args[0], i18n.t('Failed to create site text')))
       options?.onError?.(...args)
     },
   })
@@ -45,11 +46,11 @@ export const useUpdateSiteText = (
       const [, variables] = args
       queryClient.invalidateQueries({ queryKey: SITE_TEXT_KEYS.lists() })
       queryClient.invalidateQueries({ queryKey: SITE_TEXT_KEYS.detail(variables.id) })
-      toast.success('Site Text updated successfully!')
+      toast.success(i18n.t('Site Text updated successfully!'))
       options?.onSuccess?.(...args)
     },
     onError: (...args) => {
-      toast.error(extractError(args[0], 'Failed to update site text'))
+      toast.error(extractError(args[0], i18n.t('Failed to update site text')))
       options?.onError?.(...args)
     },
   })
@@ -66,11 +67,11 @@ export const useDeleteSiteText = (
       const [, id] = args
       queryClient.invalidateQueries({ queryKey: SITE_TEXT_KEYS.lists() })
       queryClient.removeQueries({ queryKey: SITE_TEXT_KEYS.detail(id) })
-      toast.success('Site Text deleted successfully!')
+      toast.success(i18n.t('Site Text deleted successfully!'))
       options?.onSuccess?.(...args)
     },
     onError: (...args) => {
-      toast.error(extractError(args[0], 'Failed to delete site text'))
+      toast.error(extractError(args[0], i18n.t('Failed to delete site text')))
       options?.onError?.(...args)
     },
   })

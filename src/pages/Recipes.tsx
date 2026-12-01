@@ -1,9 +1,11 @@
 import { useState, useMemo, useEffect } from 'react'
+import { languageLabel, useContentLanguage, usePrefillLanguage } from '@/lib/contentLanguage'
 import ModulePage from '@/components/ModulePage'
 import SectionTextsForm from '@/components/SectionTextsForm'
 import { RECIPES_PAGE_FIELDS } from '@/constants/siteSections'
 import Pagination from '@/components/Pagination'
 import MediaPicker from '@/components/MediaPicker'
+import { MediaUrlPreview } from '@/components/MediaPreview'
 import type { MultimediaResponse } from '@/actions/multimedia'
 import { useTranslation } from 'react-i18next'
 import { useRecipes } from '@/queries/recipes'
@@ -23,10 +25,8 @@ import {
 
 const columnHelper = createColumnHelper<RecipeResponse>()
 
-const RECIPE_CATEGORIES = ['snack', 'lunch', 'brunch']
-
 function categoryChoices(values: Array<string | undefined>): string[] {
-  const choices = new Set<string>(RECIPE_CATEGORIES)
+  const choices = new Set<string>()
   for (const value of values) {
     if (value) choices.add(value)
   }
@@ -87,8 +87,12 @@ type MediaPickerTarget =
 export function RecipesPageContent() {
   const { t } = useTranslation()
   const { selectedSiteId } = useSite()
+  const languageCode = useContentLanguage()
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
+  useEffect(() => {
+    setPage(1)
+  }, [languageCode])
   const [searchTitle, setSearchTitle] = useState('')
   const [filterCategory, setFilterCategory] = useState('')
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
@@ -96,6 +100,7 @@ export function RecipesPageContent() {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
   const [selectedRecipe, setSelectedRecipe] = useState<RecipeResponse | null>(null)
   const [formData, setFormData] = useState<RecipeFormData>(initialFormData)
+  usePrefillLanguage(formData.languageCode, setFormData)
 
   // Media picker state
   const [mediaPickerTarget, setMediaPickerTarget] = useState<MediaPickerTarget | null>(null)
@@ -106,11 +111,12 @@ export function RecipesPageContent() {
     pageSize,
     title: searchTitle || undefined,
     category: filterCategory || undefined,
+    languageCode: languageCode || undefined,
   }, { enabled: !!selectedSiteId })
   const { data: languagesData } = useLanguages({ page: 1, pageSize: 100, isActive: true })
   const { data: brandsData } = useBrands({ page: 1, pageSize: 100 })
   const { data: productsData } = useProducts(
-    { siteId: selectedSiteId || undefined, page: 1, pageSize: 100 },
+    { siteId: selectedSiteId || undefined, page: 1, pageSize: 100, languageCode: languageCode || undefined },
     { enabled: !!selectedSiteId }
   )
   const createMutation = useCreateRecipe()
@@ -800,7 +806,7 @@ function RecipeFormModal({
                   <option value="">{t("Select language")}</option>
                   {languages.map((lang) => (
                     <option key={lang.code} value={lang.code}>
-                      {lang.name} ({lang.nativeName})
+                      {languageLabel(lang, t)}
                     </option>
                   ))}
                 </select>
@@ -820,18 +826,18 @@ function RecipeFormModal({
                 <label className="block text-sm font-medium text-card-foreground mb-2">
                   {t("Category")}
                 </label>
-                <select
+                <input
+                  type="text"
                   value={formData.category}
+                  list="recipe-categories"
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                   className="w-full px-4 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                >
-                  <option value="">{t("Select a category")}</option>
+                />
+                <datalist id="recipe-categories">
                   {categoryOptions.map((category) => (
-                    <option key={category} value={category}>
-                      {category}
-                    </option>
+                    <option key={category} value={category} />
                   ))}
-                </select>
+                </datalist>
               </div>
               <div>
                 <label className="block text-sm font-medium text-card-foreground mb-2">
@@ -1020,6 +1026,11 @@ function RecipeFormModal({
                   </button>
                 )}
               </div>
+              {formData.video && (
+                <div className="mt-3 w-full max-w-md aspect-video overflow-hidden rounded-lg border border-border bg-secondary">
+                  <MediaUrlPreview url={formData.video} controls className="w-full h-full object-contain" />
+                </div>
+              )}
             </div>
 
             {/* Gallery */}

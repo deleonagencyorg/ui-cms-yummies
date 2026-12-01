@@ -5,15 +5,6 @@ import type { MultimediaResponse } from './multimedia'
 export type SectionListEndpoint =
   (typeof API_ENDPOINTS.SECTION_LISTS)[keyof typeof API_ENDPOINTS.SECTION_LISTS]
 
-export interface FooterPhone {
-  id?: string
-  country: string
-  flag: string
-  flagImageId?: string | null
-  flagImageUrl?: string
-  number: string
-}
-
 export interface HealthIcon {
   id?: string
   title: string

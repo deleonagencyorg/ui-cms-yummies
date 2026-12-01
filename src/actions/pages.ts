@@ -224,6 +224,7 @@ export interface PageFiltersRequest {
   title?: string
   slug?: string
   status?: string
+  languageCode?: string
   authorId?: number
   page?: number
   pageSize?: number

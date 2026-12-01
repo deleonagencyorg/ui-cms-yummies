@@ -64,9 +64,11 @@ export default function Pagination({
       {/* Items info and page size selector */}
       <div className="flex items-center gap-4">
         <p className="text-sm text-muted-foreground">
-          {t("Showing")} <span className="font-medium">{startItem}</span> to{' '}
-          <span className="font-medium">{endItem}</span> of{' '}
-          <span className="font-medium">{totalItems}</span> results
+          {t("Showing {{from}} to {{to}} of {{total}} results", {
+            from: startItem,
+            to: endItem,
+            total: totalItems,
+          })}
         </p>
 
         <div className="flex items-center gap-2">
