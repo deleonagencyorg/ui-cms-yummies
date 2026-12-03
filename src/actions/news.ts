@@ -10,12 +10,15 @@ export interface NewsBrandResponse {
 
 export interface NewsResponse {
   id: string
+  siteId: string | null
   title: string
   slug: string
   subtitle: string
   image: string
   imageMobile: string
+  video: string
   gallery: string[]
+  galleryMobile: string[]
   content: string
   excerpt: string
   category: string
@@ -35,12 +38,15 @@ export interface NewsListResponse {
 }
 
 export interface CreateNewsRequest {
+  siteId: string
   title: string
   slug: string
   subtitle?: string
   image?: string
   imageMobile?: string
+  video?: string
   gallery?: string[]
+  galleryMobile?: string[]
   content?: string
   excerpt?: string
   category?: string
@@ -59,7 +65,9 @@ export interface UpdateNewsRequest {
   subtitle?: string
   image?: string
   imageMobile?: string
+  video?: string
   gallery?: string[]
+  galleryMobile?: string[]
   content?: string
   excerpt?: string
   category?: string
@@ -73,6 +81,7 @@ export interface UpdateNewsRequest {
 }
 
 export interface NewsFiltersRequest {
+  siteId?: string
   title?: string
   slug?: string
   category?: string

@@ -1,3 +1,4 @@
+import i18n from '@/i18n'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { languageActions, type CreateLanguageRequest, type UpdateLanguageRequest } from '@/actions/languages'
 import { toast } from 'sonner'
@@ -9,10 +10,10 @@ export const useCreateLanguage = () => {
     mutationFn: (data: CreateLanguageRequest) => languageActions.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['languages'] })
-      toast.success('Language created successfully!')
+      toast.success(i18n.t('Language created successfully!'))
     },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.error || 'Failed to create language')
+    onError: (error: unknown) => {
+      toast.error((error as { response?: { data?: { error?: string } } }).response?.data?.error || i18n.t('Failed to create language'))
     },
   })
 }
@@ -25,10 +26,10 @@ export const useUpdateLanguage = () => {
       languageActions.update(code, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['languages'] })
-      toast.success('Language updated successfully!')
+      toast.success(i18n.t('Language updated successfully!'))
     },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.error || 'Failed to update language')
+    onError: (error: unknown) => {
+      toast.error((error as { response?: { data?: { error?: string } } }).response?.data?.error || i18n.t('Failed to update language'))
     },
   })
 }
@@ -40,10 +41,10 @@ export const useDeleteLanguage = () => {
     mutationFn: (code: string) => languageActions.delete(code),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['languages'] })
-      toast.success('Language deleted successfully!')
+      toast.success(i18n.t('Language deleted successfully!'))
     },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.error || 'Failed to delete language')
+    onError: (error: unknown) => {
+      toast.error((error as { response?: { data?: { error?: string } } }).response?.data?.error || i18n.t('Failed to delete language'))
     },
   })
 }
