@@ -35,7 +35,6 @@ interface FormFieldData {
   required: boolean
 }
 
-/** Options + select placeholder stay hardcoded on fronts; CMS only edits label/required. */
 interface ContactReasonFieldData {
   label: string
   required: boolean
@@ -224,10 +223,8 @@ function formDataToPayload(
       submit: formData.form.submit,
       contactReason: {
         label: formData.form.contactReason.label,
-        // Placeholder + options are hardcoded on all 8 fronts — clear CMS values.
         placeholder: '',
         required: formData.form.contactReason.required,
-        options: [],
       },
       fullName: { ...formData.form.fullName },
       email: { ...formData.form.email },
@@ -914,11 +911,6 @@ function ContactFormModal({
 
             <div className="border border-border rounded-lg p-4 bg-secondary/30 space-y-3">
               <h5 className="text-sm font-medium text-card-foreground">{t("Contact Reason")}</h5>
-              <p className="text-xs text-muted-foreground">
-                {t(
-                  "Select options and the empty-option placeholder stay hardcoded on each site front."
-                )}
-              </p>
               <TextField
                 label={t("Label")}
                 value={formData.form.contactReason.label}

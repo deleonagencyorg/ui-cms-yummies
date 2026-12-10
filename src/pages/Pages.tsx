@@ -1100,7 +1100,7 @@ function MediaField({
         </button>
         {media && (
           <>
-            <div className="w-12 h-12 rounded border border-border overflow-hidden bg-secondary">
+            <div className="relative grid h-12 w-12 overflow-hidden rounded border border-border bg-secondary">
               <MediaPreview media={media} className="w-full h-full object-cover" />
             </div>
             <button

@@ -108,7 +108,7 @@ export default function SectionTextsForm({ title, description, fields }: Section
                 <div>
                   <p className="block text-sm font-medium text-card-foreground mb-2">{t(field.label)}</p>
                   <div className="flex items-center gap-3">
-                    <div className="w-20 h-20 rounded-lg border border-border bg-secondary overflow-hidden flex items-center justify-center">
+                    <div className="relative grid h-20 w-20 overflow-hidden rounded-lg border border-border bg-secondary">
                       {values[field.key]
                         ? <MediaUrlPreview url={values[field.key]} className="w-full h-full object-contain" />
                         : <span className="text-xs text-muted-foreground">{t("None")}</span>}

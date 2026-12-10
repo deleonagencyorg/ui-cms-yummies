@@ -31,8 +31,8 @@ const SHORTCUTS: { path: string; label: string }[] = [
 export default function Dashboard() {
   const { t } = useTranslation()
   const { selectedSiteId } = useSite()
-  const { selectedSite, isPathEnabled } = useSiteModules()
-  const links = SHORTCUTS.filter((item) => selectedSiteId && isPathEnabled(item.path))
+  const { selectedSite } = useSiteModules()
+  const links = selectedSiteId ? SHORTCUTS : []
 
   return (
     <Layout>

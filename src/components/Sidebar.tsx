@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import { useSite } from '@/contexts/SiteContext'
 import { useSites } from '@/queries/sites'
-import { useSiteModules } from '@/lib/siteModules'
 import { PATH_MODULES } from '@/constants/siteModules'
 import { useTranslation } from 'react-i18next'
 import Dropdown, { DropdownItem, DropdownDivider } from '@/components/Dropdown'
@@ -19,7 +18,6 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const { user, logout } = useAuth()
   const { selectedSiteId, setSelectedSiteId } = useSite()
   const { data: sitesData } = useSites({ page: 1, pageSize: 100 })
-  const { isPathEnabled } = useSiteModules()
   const { t, i18n } = useTranslation()
   const language = i18n.language === 'es' ? 'es' : 'en'
 
@@ -180,7 +178,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           {/* Navigation */}
           <nav className="flex-1 px-4 py-4 space-y-2 overflow-y-auto">
             {navGroups.map((group) => {
-              const items = group.items.filter((item) => !selectedSiteId || isPathEnabled(item.path))
+              const items = group.items
               if (items.length === 0) return null
               return (
                 <div key={group.label || 'general'} className="space-y-1">

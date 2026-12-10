@@ -4,7 +4,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import Layout from '@/components/Layout'
 import Pagination from '@/components/Pagination'
 import MediaPreview, { mediaPlayUrl } from '@/components/MediaPreview'
-import MediaUploadForm from '@/components/MediaUploadForm'
+import MediaPicker from '@/components/MediaPicker'
 import { toast } from 'sonner'
 import { useFolderContents, useFolderById } from '@/queries/folders'
 import { useCreateFolder, useUpdateFolder, useDeleteFolder } from '@/mutations/folders'
@@ -415,7 +415,7 @@ export default function Multimedia() {
                       className="group relative bg-background border border-border rounded-lg overflow-hidden hover:shadow-lg transition-shadow"
                     >
                       {/* Thumbnail */}
-                      <div className="aspect-square bg-secondary flex items-center justify-center overflow-hidden">
+                      <div className="aspect-square relative grid bg-secondary overflow-hidden">
                         <MediaPreview media={media} />
                       </div>
 
@@ -425,7 +425,7 @@ export default function Multimedia() {
                           {media.fileName}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          {formatFileSize(media.fileSize)}
+                          {media.isExternal ? (media.provider || 'video').toUpperCase() : formatFileSize(media.fileSize)}
                         </p>
                       </div>
 
@@ -552,7 +552,7 @@ export default function Multimedia() {
                       {data?.multimedia.map((media) => (
                         <tr key={media.id} className="hover:bg-secondary/50">
                           <td className="px-6 py-4 whitespace-nowrap">
-                            <div className="w-12 h-12 bg-secondary rounded flex items-center justify-center overflow-hidden">
+                            <div className="relative grid h-12 w-12 overflow-hidden rounded bg-secondary">
                               <MediaPreview media={media} />
                             </div>
                           </td>
@@ -567,7 +567,7 @@ export default function Multimedia() {
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
                             <span className="text-sm text-muted-foreground">
-                              {formatFileSize(media.fileSize)}
+                              {media.isExternal ? (media.provider || 'video').toUpperCase() : formatFileSize(media.fileSize)}
                             </span>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
@@ -637,16 +637,14 @@ export default function Multimedia() {
       </div>
 
       {isUploadModalOpen && (
-        <Modal
+        <MediaPicker
+          isOpen
+          uploadOnly
+          initialFolderId={currentFolderId}
           title={t("Upload File or URL")}
           onClose={() => setIsUploadModalOpen(false)}
-        >
-          <MediaUploadForm
-            initialFolderId={currentFolderId}
-            onCancel={() => setIsUploadModalOpen(false)}
-            onUploaded={() => setIsUploadModalOpen(false)}
-          />
-        </Modal>
+          onSelect={() => setIsUploadModalOpen(false)}
+        />
       )}
 
       {/* Edit Modal */}

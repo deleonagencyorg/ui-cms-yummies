@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import ModulePage from '@/components/ModulePage'
 import SectionTextsForm from '@/components/SectionTextsForm'
 import SectionListEditor, { type SectionListField } from '@/components/SectionListEditor'
+import RelationPicker from '@/components/RelationPicker'
 import { useSiteModules } from '@/lib/siteModules'
 import { API_ENDPOINTS } from '@/constants/api'
 import { HOME_SECTION_OPTIONS, HOME_TEXT_GROUPS } from '@/constants/siteSections'
@@ -27,7 +28,7 @@ const NEW_PRODUCT_CHIP_FIELDS: SectionListField[] = [
 ]
 
 const BRAND_MARKETING_FIELDS: SectionListField[] = [
-  { name: 'brandSlug', label: 'Brand slug', required: true, placeholder: 'taqueritos', help: 'Must match the brand slug exactly.' },
+  { name: 'brandSlug', label: 'Brand', type: 'brand', required: true, help: 'The brand is edited in Brands. These images are only the marketing artwork.' },
   { name: 'imageId', label: 'Hero image (desktop)', type: 'image', required: true },
   { name: 'mobileImageId', label: 'Hero image (mobile)', type: 'image' },
   { name: 'imageChip1Id', label: 'Chip 1', type: 'image', required: true, help: 'Main floating chip used on Home and Brands.' },
@@ -39,11 +40,54 @@ const BRAND_MARKETING_FIELDS: SectionListField[] = [
 
 export default function HomeContent() {
   const { t } = useTranslation()
-  const { selectedSite, isModuleEnabled } = useSiteModules()
+  const { selectedSite } = useSiteModules()
   const sections = (selectedSite?.homeSections ?? []).filter((id) => HOME_SECTION_OPTIONS.some((option) => option.key === id))
   const isSnacksyummies = selectedSite?.template === 'snacksyummies'
 
+  const placeCatalogHost = sections.includes('delivery') ? 'delivery' : sections.includes('whereToBuy') ? 'whereToBuy' : null
+  const placePicker = (section: 'home.delivery' | 'home.whereToBuy') => (
+    <RelationPicker
+      title={t("Shown in this block")}
+      description={t("Choose stores already saved in the catalog. The name, link and logo stay on that record.")}
+      section={section}
+      collection="delivery_apps"
+    />
+  )
+  const placeCatalog = (
+    <SectionListEditor
+      title={t("Stores and apps")}
+      description={t("Create each store once. Home blocks only choose which ones to show.")}
+      endpoint={API_ENDPOINTS.SECTION_LISTS.DELIVERY_APPS}
+      section="catalog"
+      fields={DELIVERY_APP_FIELDS}
+      itemLabel="Store"
+      addLabel="Add store"
+      emptyMessage="There are no stores yet."
+      itemTitle={(item) => item.name}
+    />
+  )
+
   const extras: Record<string, ReactNode> = {
+    products: (
+      <RelationPicker
+        title={t("Products in this block")}
+        description={t("Pick products from this site and language. Edit the product itself in Products.")}
+        section="home.products"
+        collection="products"
+        editPath="/products"
+        editLabel="Edit products"
+      />
+    ),
+    recipes: (
+      <RelationPicker
+        title={t("Recipes in this block")}
+        description={t("Pick recipes from this site and language. Edit the recipe itself in Recipes.")}
+        section="home.recipes"
+        collection="recipes"
+        editPath="/recipes"
+        editLabel="Edit recipes"
+      />
+    ),
     videos: (
       <SectionListEditor
         title={t("Videos")}
@@ -57,69 +101,79 @@ export default function HomeContent() {
       />
     ),
     delivery: (
-      <SectionListEditor
-        title={t("Delivery apps")}
-        description={t("Apps shown in the carousel, in this order.")}
-        endpoint={API_ENDPOINTS.SECTION_LISTS.DELIVERY_APPS}
-        section="delivery"
-        fields={DELIVERY_APP_FIELDS}
-        itemLabel="App"
-        addLabel="Add app"
-        emptyMessage="There are no apps yet."
-        itemTitle={(item) => item.name}
-      />
+      <>
+        {placeCatalogHost === 'delivery' ? placeCatalog : null}
+        {placePicker('home.delivery')}
+      </>
     ),
     whereToBuy: (
-      <SectionListEditor
-        title={t("Where to buy")}
-        description={t("Stores and apps shown in the carousel, in this order.")}
-        endpoint={API_ENDPOINTS.SECTION_LISTS.DELIVERY_APPS}
-        section="where_to_buy"
-        fields={DELIVERY_APP_FIELDS}
-        itemLabel="Store"
-        addLabel="Add store"
-        emptyMessage="There are no stores yet."
-        itemTitle={(item) => item.name}
-      />
+      <>
+        {placeCatalogHost === 'whereToBuy' ? placeCatalog : null}
+        {placePicker('home.whereToBuy')}
+      </>
     ),
-    newProducts: isSnacksyummies ? (
-      <SectionListEditor
-        title={t("Floating chips")}
-        description={t("Decorative chips around the new products carousel, in this order.")}
-        endpoint={API_ENDPOINTS.SECTION_LISTS.NEW_PRODUCT_CHIPS}
-        fields={NEW_PRODUCT_CHIP_FIELDS}
-        itemLabel="Chip"
-        addLabel="Add chip"
-        emptyMessage="There are no floating chips yet."
-        itemTitle={() => ''}
-      />
-    ) : null,
-    brands: isSnacksyummies ? (
-      <SectionListEditor
-        title={t("Brand marketing images")}
-        description={t("Hero and chip images merged onto each brand by slug for Home and Brands.")}
-        endpoint={API_ENDPOINTS.SECTION_LISTS.BRAND_MARKETING_VISUALS}
-        fields={BRAND_MARKETING_FIELDS}
-        itemLabel="Brand"
-        addLabel="Add brand visuals"
-        emptyMessage="There are no brand marketing images yet."
-        itemTitle={(item) => item.brandSlug}
-      />
-    ) : null,
+    newProducts: (
+      <>
+        <RelationPicker
+          title={t("Products in this block")}
+          description={t("Pick the products to feature. Leave it empty to keep showing products marked as New.")}
+          section="home.newProducts"
+          collection="products"
+          editPath="/products"
+          editLabel="Edit products"
+        />
+        {isSnacksyummies ? (
+          <SectionListEditor
+            title={t("Floating chips")}
+            description={t("Decorative chips around the new products carousel, in this order.")}
+            endpoint={API_ENDPOINTS.SECTION_LISTS.NEW_PRODUCT_CHIPS}
+            fields={NEW_PRODUCT_CHIP_FIELDS}
+            itemLabel="Chip"
+            addLabel="Add chip"
+            emptyMessage="There are no floating chips yet."
+            itemTitle={() => ''}
+          />
+        ) : null}
+      </>
+    ),
+    brands: (
+      <>
+        <RelationPicker
+          title={t("Brands in this block")}
+          description={t("Pick brands and set their order. Name and logo stay in Brands.")}
+          section="home.brands"
+          collection="brands"
+          editPath="/brands"
+          editLabel="Edit brands"
+        />
+        {isSnacksyummies ? (
+          <SectionListEditor
+            title={t("Brand marketing images")}
+            description={t("Artwork for each brand. Choose the brand from the list; do not type its slug.")}
+            endpoint={API_ENDPOINTS.SECTION_LISTS.BRAND_MARKETING_VISUALS}
+            fields={BRAND_MARKETING_FIELDS}
+            itemLabel="Brand"
+            addLabel="Add brand visuals"
+            emptyMessage="There are no brand marketing images yet."
+            itemTitle={(item) => item.brandSlug}
+          />
+        ) : null}
+      </>
+    ),
     games: <CappyGamesForm />,
     backToSchool: <CappyBackToSchoolForm />,
-    gallery: isModuleEnabled('gallery') ? (
+    gallery: (
       <p className="text-sm text-muted-foreground rounded-lg border border-border bg-card p-4">
         {t("The images of this block are managed in")}{' '}
         <Link to="/gallery" className="text-primary font-medium hover:underline">{t('nav.gallery')}</Link>.
       </p>
-    ) : null,
-    social: isModuleEnabled('descubrenos') ? (
+    ),
+    social: (
       <p className="text-sm text-muted-foreground rounded-lg border border-border bg-card p-4">
         {t("The Instagram posts of this block are managed in")}{' '}
         <Link to="/descubrenos" className="text-primary font-medium hover:underline">{t('nav.descubrenos')}</Link>.
       </p>
-    ) : null,
+    ),
   }
 
   const tabs = sections.map((id) => {

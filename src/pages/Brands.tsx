@@ -274,6 +274,9 @@ export default function Brands() {
               <p className="text-muted-foreground mt-1">
                 {t("Manage your brands and their translations")}
               </p>
+              <p className="text-muted-foreground">
+                {t("Logo, name, color and website are edited here. Hero and chip images are edited in Home, under Brands.")}
+              </p>
             </div>
             <button
               onClick={() => setIsCreateModalOpen(true)}

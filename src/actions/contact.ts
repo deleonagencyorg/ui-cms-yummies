@@ -8,13 +8,9 @@ export interface ContactFormField {
   required: boolean
 }
 
-export interface ContactReasonField extends ContactFormField {
-  options: string[]
-}
-
 export interface ContactForm {
   title: string
-  contactReason: ContactReasonField
+  contactReason: ContactFormField
   fullName: ContactFormField
   email: ContactFormField
   phone: ContactFormField
@@ -75,13 +71,9 @@ export interface CreateContactFormFieldRequest {
   required?: boolean
 }
 
-export interface CreateContactReasonFieldRequest extends CreateContactFormFieldRequest {
-  options?: string[]
-}
-
 export interface CreateContactFormRequest {
   title?: string
-  contactReason?: CreateContactReasonFieldRequest
+  contactReason?: CreateContactFormFieldRequest
   fullName?: CreateContactFormFieldRequest
   email?: CreateContactFormFieldRequest
   phone?: CreateContactFormFieldRequest

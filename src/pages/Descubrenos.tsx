@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect } from 'react'
 import Layout from '@/components/Layout'
 import Pagination from '@/components/Pagination'
 import MediaPicker from '@/components/MediaPicker'
+import { InstagramEmbedPreview } from '@/components/MediaPreview'
 import { useSite } from '@/contexts/SiteContext'
 import type { MultimediaResponse } from '@/actions/multimedia'
 import type {
@@ -131,7 +132,7 @@ function toInstagramEmbedUrl(url: string): string {
 
     parsed.search = ''
     parsed.hash = ''
-    const path = parsed.pathname.replace(/\/+$/, '')
+    const path = parsed.pathname.replace(/\/+$/, '').replace(/\/reels(?=\/|$)/i, '/reel')
     if (path.endsWith('/embed')) {
       return `${parsed.origin}${path}/`
     }
@@ -867,6 +868,11 @@ function DescubrenosFormModal({
                       />
                     </div>
                   </div>
+
+                  <InstagramEmbedPreview
+                    url={post.postUrl || post.embedUrl}
+                    className="aspect-square w-full max-w-[220px] overflow-hidden rounded-lg border border-border"
+                  />
 
                   <div>
                     <label className="block text-sm font-medium text-card-foreground mb-2">

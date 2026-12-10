@@ -3,31 +3,32 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { multimediaActions, type MultimediaResponse } from '@/actions/multimedia'
-import { FOLDER_KEYS, useFolders } from '@/queries/folders'
+import { FOLDER_KEYS } from '@/queries/folders'
 import { MULTIMEDIA_KEYS } from '@/queries/multimedia'
+import { InstagramEmbedPreview, instagramImageFromUrl } from '@/components/MediaPreview'
 
 export default function MediaUploadForm({
-  initialFolderId,
+  folder,
   accept,
   allowUrl = true,
   onUploaded,
   onCancel,
+  onChangeFolder,
 }: {
-  initialFolderId?: string | null
+  folder: { id: string; name: string }
   accept?: string
   allowUrl?: boolean
   onUploaded: (media: MultimediaResponse) => void
   onCancel: () => void
+  onChangeFolder?: () => void
 }) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
-  const { data: folders, isLoading } = useFolders({ page: 1, pageSize: 100 })
   const [mode, setMode] = useState<'file' | 'url'>('file')
   const [file, setFile] = useState<File | null>(null)
   const [externalUrl, setExternalUrl] = useState('')
   const [altText, setAltText] = useState('')
   const [caption, setCaption] = useState('')
-  const [folderId, setFolderId] = useState(initialFolderId || '')
 
   const upload = useMutation({
     mutationFn: multimediaActions.create,
@@ -45,8 +46,8 @@ export default function MediaUploadForm({
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
-    if (!folderId) {
-      toast.error(t('Select a folder'))
+    if (!folder.id) {
+      toast.error(t('Select a folder before uploading.'))
       return
     }
     if (mode === 'file') {
@@ -54,7 +55,7 @@ export default function MediaUploadForm({
         toast.error(t('Please select a file'))
         return
       }
-      await upload.mutateAsync({ file, altText: altText || undefined, caption: caption || undefined, folderId })
+      await upload.mutateAsync({ file, altText: altText || undefined, caption: caption || undefined, folderId: folder.id })
       return
     }
     if (!externalUrl.trim()) {
@@ -65,11 +66,9 @@ export default function MediaUploadForm({
       externalUrl: externalUrl.trim(),
       altText: altText || undefined,
       caption: caption || undefined,
-      folderId,
+      folderId: folder.id,
     })
   }
-
-  const folderOptions = folders?.data ?? []
 
   return (
     <form onSubmit={submit} className="space-y-4">
@@ -93,22 +92,15 @@ export default function MediaUploadForm({
       )}
 
       <div>
-        <label className="block text-sm font-medium text-card-foreground mb-2">{t('Folder')} *</label>
-        <select
-          value={folderId}
-          onChange={(e) => setFolderId(e.target.value)}
-          required
-          disabled={isLoading || folderOptions.length === 0}
-          className="w-full px-4 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-        >
-          <option value="">{t('Select a folder')}</option>
-          {folderOptions.map((folder) => (
-            <option key={folder.id} value={folder.id}>{folder.name}</option>
-          ))}
-        </select>
-        {!isLoading && folderOptions.length === 0 && (
-          <p className="text-xs text-muted-foreground mt-1">{t('Create a folder in the media library before uploading.')}</p>
-        )}
+        <div className="flex items-center justify-between mb-2">
+          <label className="block text-sm font-medium text-card-foreground">{t('Folder')} *</label>
+          {onChangeFolder && (
+            <button type="button" onClick={onChangeFolder} className="text-sm text-primary hover:underline">
+              {t('Change folder')}
+            </button>
+          )}
+        </div>
+        <p className="w-full px-4 py-2 bg-secondary border border-border rounded-lg text-card-foreground">{folder.name}</p>
       </div>
 
       {mode === 'file' || !allowUrl ? (
@@ -129,10 +121,16 @@ export default function MediaUploadForm({
             type="url"
             value={externalUrl}
             onChange={(e) => setExternalUrl(e.target.value)}
-            placeholder="https://youtube.com/watch?v=..."
+            placeholder="https://www.instagram.com/reel/... o https://youtube.com/watch?v=..."
             required
             className="w-full px-4 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
           />
+          {instagramImageFromUrl(externalUrl) && (
+            <InstagramEmbedPreview
+              url={externalUrl}
+              className="mt-3 aspect-square w-full max-w-[220px] overflow-hidden rounded-lg border border-border"
+            />
+          )}
         </div>
       )}
 
@@ -166,7 +164,7 @@ export default function MediaUploadForm({
         </button>
         <button
           type="submit"
-          disabled={upload.isPending || !folderId}
+          disabled={upload.isPending || !folder.id}
           className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50"
         >
           {upload.isPending ? t('Uploading...') : mode === 'url' && allowUrl ? t('Add Video') : t('Upload')}

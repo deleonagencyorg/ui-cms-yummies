@@ -130,6 +130,7 @@ export const API_ENDPOINTS = {
     NEW_PRODUCT_CHIPS: '/new-product-chips',
     BRAND_MARKETING_VISUALS: '/brand-marketing-visuals',
   },
+  SECTION_PICKS: '/section-picks',
   SITE_TEXTS: {
     BASE: '/site-texts',
     BY_ID: (id: string) => `/site-texts/${id}`,

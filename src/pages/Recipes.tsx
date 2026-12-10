@@ -8,6 +8,7 @@ import MediaPicker from '@/components/MediaPicker'
 import { MediaUrlPreview } from '@/components/MediaPreview'
 import type { MultimediaResponse } from '@/actions/multimedia'
 import { useTranslation } from 'react-i18next'
+import { RelationField } from '@/components/RelationPicker'
 import { useRecipes } from '@/queries/recipes'
 import { useLanguages } from '@/queries/languages'
 import { useBrands } from '@/queries/brands'
@@ -445,26 +446,6 @@ export function RecipesPageContent() {
     }))
   }
 
-  // Brand toggle handler
-  const toggleBrand = (brandId: string) => {
-    setFormData((prev) => ({
-      ...prev,
-      brandIds: prev.brandIds.includes(brandId)
-        ? prev.brandIds.filter((id) => id !== brandId)
-        : [...prev.brandIds, brandId],
-    }))
-  }
-
-  // Product toggle handler
-  const toggleProduct = (productId: string) => {
-    setFormData((prev) => ({
-      ...prev,
-      productIds: prev.productIds.includes(productId)
-        ? prev.productIds.filter((id) => id !== productId)
-        : [...prev.productIds, productId],
-    }))
-  }
-
   const recipeCategoryOptions = categoryChoices([
     filterCategory,
     formData.category,
@@ -618,8 +599,6 @@ export function RecipesPageContent() {
           onAddInstruction={addInstruction}
           onRemoveInstruction={removeInstruction}
           onUpdateInstruction={updateInstruction}
-          onToggleBrand={toggleBrand}
-          onToggleProduct={toggleProduct}
         />
       )}
 
@@ -649,8 +628,6 @@ export function RecipesPageContent() {
           onAddInstruction={addInstruction}
           onRemoveInstruction={removeInstruction}
           onUpdateInstruction={updateInstruction}
-          onToggleBrand={toggleBrand}
-          onToggleProduct={toggleProduct}
         />
       )}
 
@@ -721,8 +698,6 @@ interface RecipeFormModalProps {
   onAddInstruction: () => void
   onRemoveInstruction: (index: number) => void
   onUpdateInstruction: (index: number, value: string) => void
-  onToggleBrand: (brandId: string) => void
-  onToggleProduct: (productId: string) => void
 }
 
 function RecipeFormModal({
@@ -745,8 +720,6 @@ function RecipeFormModal({
   onAddInstruction,
   onRemoveInstruction,
   onUpdateInstruction,
-  onToggleBrand,
-  onToggleProduct,
 }: RecipeFormModalProps) {
   const { t } = useTranslation()
   return (
@@ -1008,14 +981,6 @@ function RecipeFormModal({
                   <VideoIcon className="w-5 h-5" />
                   {t("Select")}
                 </button>
-                <input
-                  type="url"
-                  value={formData.video}
-                  onChange={(e) => setFormData({ ...formData, video: e.target.value })}
-                  maxLength={500}
-                  className="flex-1 px-4 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-sm"
-                  placeholder="https://"
-                />
                 {formData.video && (
                   <button
                     type="button"
@@ -1027,7 +992,7 @@ function RecipeFormModal({
                 )}
               </div>
               {formData.video && (
-                <div className="mt-3 w-full max-w-md aspect-video overflow-hidden rounded-lg border border-border bg-secondary">
+                <div className="relative grid mt-3 w-full max-w-md aspect-video overflow-hidden rounded-lg border border-border bg-secondary">
                   <MediaUrlPreview url={formData.video} controls className="w-full h-full object-contain" />
                 </div>
               )}
@@ -1205,62 +1170,23 @@ function RecipeFormModal({
             )}
           </div>
 
-          {/* Brands Section */}
-          <div className="space-y-4">
-            <h4 className="text-sm font-semibold text-card-foreground border-b border-border pb-2">
-              {t("Related Brands *")}
-            </h4>
-            <p className="text-xs text-muted-foreground">
-              {t("Required. Yummi Nuts only shows recipes linked to its brand.")}
-            </p>
-            {brands.length === 0 ? (
-              <p className="text-sm text-muted-foreground text-center py-4">{t("No brands available")}</p>
-            ) : (
-              <div className="flex flex-wrap gap-2">
-                {brands.map((brand) => (
-                  <button
-                    key={brand.id}
-                    type="button"
-                    onClick={() => onToggleBrand(brand.id)}
-                    className={`px-3 py-1.5 rounded-lg text-sm transition-colors ${
-                      formData.brandIds.includes(brand.id)
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-secondary text-foreground hover:bg-secondary/80'
-                    }`}
-                  >
-                    {brand.name}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+          <RelationField
+            label={t("Related Brands *")}
+            help={t("Required. Yummi Nuts only shows recipes linked to its brand.")}
+            options={brands.map((brand) => ({ id: brand.id, label: brand.name }))}
+            value={formData.brandIds}
+            onChange={(brandIds) => setFormData((prev) => ({ ...prev, brandIds }))}
+            emptyMessage={t("No brands available")}
+          />
 
-          {/* Products Section */}
-          <div className="space-y-4">
-            <h4 className="text-sm font-semibold text-card-foreground border-b border-border pb-2">
-              {t("Related Products")}
-            </h4>
-            {products.length === 0 ? (
-              <p className="text-sm text-muted-foreground text-center py-4">{t("No products available")}</p>
-            ) : (
-              <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto">
-                {products.map((product) => (
-                  <button
-                    key={product.id}
-                    type="button"
-                    onClick={() => onToggleProduct(product.id)}
-                    className={`px-3 py-1.5 rounded-lg text-sm transition-colors ${
-                      formData.productIds.includes(product.id)
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-secondary text-foreground hover:bg-secondary/80'
-                    }`}
-                  >
-                    {product.name}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+          <RelationField
+            label={t("Related Products")}
+            help={t("Choose products that already exist. The product is edited in Products.")}
+            options={products.map((product) => ({ id: product.id, label: product.name }))}
+            value={formData.productIds}
+            onChange={(productIds) => setFormData((prev) => ({ ...prev, productIds }))}
+            emptyMessage={t("No products available")}
+          />
 
           {/* Form Actions */}
           <div className="flex gap-3 justify-end pt-4 border-t border-border">

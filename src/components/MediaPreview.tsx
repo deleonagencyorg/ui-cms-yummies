@@ -4,9 +4,14 @@ import type { MultimediaResponse } from '@/actions/multimedia'
 const VIDEO_FILE = /\.(mp4|webm|ogg|ogv|mov|m4v)(\?|#|$)/i
 const IMAGE_FILE = /\.(png|jpe?g|gif|webp|svg|avif)(\?|#|$)/i
 const YOUTUBE_ID = /(?:v=|youtu\.be\/|\/shorts\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{6,})/
+const INSTAGRAM_MEDIA = /instagram\.com\/(?:[\w.]+\/)?(?:reels|reel|p|tv)\/([\w-]+)/i
 
 export function youtubeIdFromUrl(url: string): string {
   return url.match(YOUTUBE_ID)?.[1] ?? ''
+}
+export function instagramImageFromUrl(url: string): string {
+  const id = url.match(INSTAGRAM_MEDIA)?.[1]
+  return id ? `https://www.instagram.com/p/${id}/media/?size=m` : ''
 }
 
 export function mediaPlayUrl(media: Pick<MultimediaResponse, 'externalUrl' | 'originalUrl'>): string {
@@ -18,15 +23,63 @@ function youtubeId(media: MultimediaResponse): string {
   return youtubeIdFromUrl(mediaPlayUrl(media))
 }
 
+function instagramStillSrc(media: MultimediaResponse): string {
+  if (media.provider === 'instagram' && media.thumbnailUrl) return media.thumbnailUrl
+  const fromUrl = instagramImageFromUrl(mediaPlayUrl(media))
+  if (fromUrl) return fromUrl
+  if (media.provider === 'instagram' && media.videoId && media.videoId !== 'unknown') {
+    return `https://www.instagram.com/p/${media.videoId}/media/?size=m`
+  }
+  return ''
+}
+
 function isImage(media: MultimediaResponse): boolean {
+  if (media.provider === 'instagram') return false
   if (media.fileType?.startsWith('image') || media.mimeType?.startsWith('image/')) return true
   return IMAGE_FILE.test(media.originalUrl || media.thumbnailUrl || '')
 }
 
 function isVideoFile(media: MultimediaResponse): boolean {
   if (media.fileType === 'external_video') return false
+  if (media.provider === 'instagram' || media.provider === 'youtube') return false
   if (media.fileType?.startsWith('video') || media.mimeType?.startsWith('video/')) return true
   return VIDEO_FILE.test(mediaPlayUrl(media))
+}
+
+function InstagramStill({
+  src,
+  alt,
+  className,
+}: {
+  src: string
+  alt: string
+  className: string
+}) {
+  const [failed, setFailed] = useState(false)
+  if (failed) {
+    return <span className="px-1 text-center text-xs text-muted-foreground">{alt || 'Instagram'}</span>
+  }
+  return (
+    <img
+      src={src}
+      alt={alt}
+      className={className}
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+    />
+  )
+}
+
+export function InstagramEmbedPreview({
+  url,
+  className = 'aspect-square w-full max-w-[220px]',
+}: {
+  url: string
+  className?: string
+}) {
+  const src = instagramImageFromUrl(url)
+  if (!src) return null
+  return <InstagramStill src={src} alt="" className={`${className} object-cover`} />
 }
 
 export default function MediaPreview({
@@ -39,14 +92,19 @@ export default function MediaPreview({
   controls?: boolean
 }) {
   const playUrl = mediaPlayUrl(media)
+  const ig = instagramStillSrc(media)
   const yt = youtubeId(media)
   const thumb = media.thumbnailUrl || (yt ? `https://img.youtube.com/vi/${yt}/hqdefault.jpg` : '')
+  const label = media.altText || media.fileName
 
+  if (ig) {
+    return <InstagramStill src={ig} alt={label} className={`${className} object-cover`} />
+  }
   if (isImage(media) && (thumb || playUrl)) {
-    return <img src={thumb || playUrl} alt={media.altText || media.fileName} className={className} />
+    return <img src={thumb || playUrl} alt={label} className={className} />
   }
   if (yt && thumb) {
-    return <img src={thumb} alt={media.altText || media.fileName} className={className} />
+    return <img src={thumb} alt={label} className={className} />
   }
   if (yt) {
     return (
@@ -75,6 +133,10 @@ export function MediaUrlPreview({
   controls?: boolean
 }) {
   if (!url) return null
+  const ig = instagramImageFromUrl(url)
+  if (ig) {
+    return <InstagramStill src={ig} alt="" className={`${className} object-cover`} />
+  }
   const yt = youtubeIdFromUrl(url)
   if (yt) {
     return <img src={`https://img.youtube.com/vi/${yt}/hqdefault.jpg`} alt="" className={className} />

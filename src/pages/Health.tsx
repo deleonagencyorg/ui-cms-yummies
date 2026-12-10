@@ -909,7 +909,7 @@ function HealthFormModal({
                           <label className="block text-sm font-medium text-card-foreground mb-2">
                             {t("Preview")}
                           </label>
-                          <div className="w-full max-w-md aspect-video overflow-hidden rounded-lg border border-border bg-secondary">
+                          <div className="relative grid w-full max-w-md aspect-video overflow-hidden rounded-lg border border-border bg-secondary">
                             <MediaPreview media={item.video} controls className="w-full h-full object-contain" />
                           </div>
                         </div>

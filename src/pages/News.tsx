@@ -7,6 +7,7 @@ import { MediaUrlPreview } from '@/components/MediaPreview'
 import RichTextEditor from '@/components/RichTextEditor'
 import type { MultimediaResponse } from '@/actions/multimedia'
 import { useTranslation } from 'react-i18next'
+import { RelationField } from '@/components/RelationPicker'
 import { useNews } from '@/queries/news'
 import { useLanguages } from '@/queries/languages'
 import { useBrands } from '@/queries/brands'
@@ -29,6 +30,7 @@ interface NewsFormData {
   subtitle: string
   image: string
   imageMobile: string
+  previewImage: string
   video: string
   gallery: string[]
   galleryMobile: string[]
@@ -50,6 +52,7 @@ const initialFormData: NewsFormData = {
   subtitle: '',
   image: '',
   imageMobile: '',
+  previewImage: '',
   gallery: [],
   galleryMobile: [],
   video: '',
@@ -68,6 +71,7 @@ const initialFormData: NewsFormData = {
 type MediaPickerTarget =
   | { type: 'image' }
   | { type: 'imageMobile' }
+  | { type: 'preview' }
   | { type: 'video' | 'all' }
   | { type: 'gallery'; index?: number }
   | { type: 'galleryMobile'; index?: number }
@@ -117,6 +121,7 @@ function NewsPageContent() {
       subtitle: news.subtitle || '',
       image: news.image || '',
       imageMobile: news.imageMobile || '',
+      previewImage: news.previewImage || '',
       video: news.video || '',
       gallery: news.gallery || [],
       galleryMobile: news.galleryMobile || [],
@@ -260,6 +265,7 @@ function NewsPageContent() {
         subtitle: formData.subtitle || undefined,
         image: formData.image || undefined,
         imageMobile: formData.imageMobile || undefined,
+        previewImage: formData.previewImage || undefined,
         video: formData.video,
         gallery: formData.gallery.length > 0 ? formData.gallery : undefined,
         galleryMobile: formData.galleryMobile.length > 0 ? formData.galleryMobile : undefined,
@@ -293,6 +299,7 @@ function NewsPageContent() {
           subtitle: formData.subtitle || undefined,
           image: formData.image || undefined,
           imageMobile: formData.imageMobile || undefined,
+          previewImage: formData.previewImage || undefined,
           video: formData.video,
           gallery: formData.gallery,
           galleryMobile: formData.galleryMobile,
@@ -335,6 +342,8 @@ function NewsPageContent() {
       setFormData((prev) => ({ ...prev, image: media.originalUrl }))
     } else if (mediaPickerTarget.type === 'imageMobile') {
       setFormData((prev) => ({ ...prev, imageMobile: media.originalUrl }))
+    } else if (mediaPickerTarget.type === 'preview') {
+      setFormData((prev) => ({ ...prev, previewImage: media.originalUrl }))
     }
     else if (mediaPickerTarget.type === 'video' || mediaPickerTarget.type === 'all') {
       setFormData((prev) => ({ ...prev, video: media.externalUrl || media.originalUrl }))
@@ -392,16 +401,6 @@ function NewsPageContent() {
     setFormData((prev) => ({
       ...prev,
       tags: prev.tags.map((tag, i) => (i === index ? value : tag)),
-    }))
-  }
-
-  // Brand toggle handler
-  const toggleBrand = (brandId: string) => {
-    setFormData((prev) => ({
-      ...prev,
-      brandIds: prev.brandIds.includes(brandId)
-        ? prev.brandIds.filter((id) => id !== brandId)
-        : [...prev.brandIds, brandId],
     }))
   }
 
@@ -555,7 +554,6 @@ function NewsPageContent() {
           onAddTag={addTag}
           onRemoveTag={removeTag}
           onUpdateTag={updateTag}
-          onToggleBrand={toggleBrand}
         />
       )}
 
@@ -581,7 +579,6 @@ function NewsPageContent() {
           onAddTag={addTag}
           onRemoveTag={removeTag}
           onUpdateTag={updateTag}
-          onToggleBrand={toggleBrand}
         />
       )}
 
@@ -660,7 +657,6 @@ interface NewsFormModalProps {
   onAddTag: () => void
   onRemoveTag: (index: number) => void
   onUpdateTag: (index: number, value: string) => void
-  onToggleBrand: (brandId: string) => void
 }
 
 function NewsFormModal({
@@ -679,7 +675,6 @@ function NewsFormModal({
   onAddTag,
   onRemoveTag,
   onUpdateTag,
-  onToggleBrand,
 }: NewsFormModalProps) {
   const { t } = useTranslation()
   return (
@@ -848,7 +843,7 @@ function NewsFormModal({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-card-foreground mb-2">
-                  {t("Preview desktop")}
+                  {t("Desktop image")}
                 </label>
                 <div className="flex items-center gap-3">
                   <button
@@ -879,7 +874,7 @@ function NewsFormModal({
               </div>
               <div>
                 <label className="block text-sm font-medium text-card-foreground mb-2">
-                  {t("Preview mobile")}
+                  {t("Mobile image")}
                 </label>
                 <div className="flex items-center gap-3">
                   <button
@@ -909,6 +904,37 @@ function NewsFormModal({
                 </div>
               </div>
             </div>
+            <div>
+              <label className="block text-sm font-medium text-card-foreground mb-2">
+                {t("Preview image")}
+              </label>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => onOpenMediaPicker({ type: 'preview' })}
+                  className="px-4 py-2 bg-secondary text-foreground rounded-lg hover:bg-secondary/80 transition-colors flex items-center gap-2"
+                >
+                  <PhotoIcon className="w-5 h-5" />
+                  {t("Select")}
+                </button>
+                {formData.previewImage && (
+                  <>
+                    <img
+                      src={formData.previewImage}
+                      alt={t("Preview image")}
+                      className="w-12 h-12 object-cover rounded border border-border"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setFormData({ ...formData, previewImage: '' })}
+                      className="p-2 text-red-600 hover:text-red-800"
+                    >
+                      <XIcon className="w-4 h-4" />
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
 
             {/* Video Section */}
             <div>
@@ -924,14 +950,6 @@ function NewsFormModal({
                   <VideoIcon className="w-5 h-5" />
                   {t("Select")}
                 </button>
-                <input
-                  type="url"
-                  value={formData.video}
-                  onChange={(e) => setFormData({ ...formData, video: e.target.value })}
-                  maxLength={500}
-                  className="flex-1 px-4 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-sm"
-                  placeholder="https://"
-                />
                 {formData.video && (
                   <button
                     type="button"
@@ -943,7 +961,7 @@ function NewsFormModal({
                 )}
               </div>
               {formData.video && (
-                <div className="mt-3 w-full max-w-md aspect-video overflow-hidden rounded-lg border border-border bg-secondary">
+                <div className="relative grid mt-3 w-full max-w-md aspect-video overflow-hidden rounded-lg border border-border bg-secondary">
                   <MediaUrlPreview url={formData.video} controls className="w-full h-full object-contain" />
                 </div>
               )}
@@ -1069,32 +1087,14 @@ function NewsFormModal({
             )}
           </div>
 
-          {/* Brands Section */}
-          <div className="space-y-4">
-            <h4 className="text-sm font-semibold text-card-foreground border-b border-border pb-2">
-              {t("Related Brands")}
-            </h4>
-            {brands.length === 0 ? (
-              <p className="text-sm text-muted-foreground text-center py-4">{t("No brands available")}</p>
-            ) : (
-              <div className="flex flex-wrap gap-2">
-                {brands.map((brand) => (
-                  <button
-                    key={brand.id}
-                    type="button"
-                    onClick={() => onToggleBrand(brand.id)}
-                    className={`px-3 py-1.5 rounded-lg text-sm transition-colors ${
-                      formData.brandIds.includes(brand.id)
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-secondary text-foreground hover:bg-secondary/80'
-                    }`}
-                  >
-                    {brand.name}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+          <RelationField
+            label={t("Related Brands")}
+            help={t("Choose brands that already exist. The brand is edited in Brands.")}
+            options={brands.map((brand) => ({ id: brand.id, label: brand.name }))}
+            value={formData.brandIds}
+            onChange={(brandIds) => setFormData((prev) => ({ ...prev, brandIds }))}
+            emptyMessage={t("No brands available")}
+          />
 
           {/* Form Actions */}
           <div className="flex gap-3 justify-end pt-4 border-t border-border">
