@@ -19,12 +19,11 @@ export default function Login() {
 
     try {
       await login(email, password)
-      // Wait a moment for the toast to be visible before navigating
       setTimeout(() => {
         navigate('/')
       }, 500)
-    } catch (err: any) {
-      toast.error(err.message || t('auth.login.failed'))
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : t('auth.login.failed'))
       setIsLoading(false)
     }
   }

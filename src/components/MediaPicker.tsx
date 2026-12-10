@@ -1,14 +1,23 @@
-import { useState, useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useState, useEffect, type FormEvent } from 'react'
 import { useFolderContents, useFolderById } from '@/queries/folders'
+import { useCreateFolder } from '@/mutations/folders'
 import type { MultimediaResponse } from '@/actions/multimedia'
 import type { FolderResponse } from '@/actions/folders'
+import MediaPreview from '@/components/MediaPreview'
+import MediaUploadForm from '@/components/MediaUploadForm'
+
+export type MediaUrlVariant = 'original' | 'thumbnail' | 'seo'
 
 interface MediaPickerProps {
   isOpen: boolean
   onClose: () => void
-  onSelect: (media: MultimediaResponse) => void
+  onSelect: (media: MultimediaResponse, urlVariant: MediaUrlVariant) => void
   currentUrl?: string
   title?: string
+  type?: 'image' | 'gallery' | 'video' | 'all'
+  uploadOnly?: boolean
+  initialFolderId?: string | null
 }
 
 interface BreadcrumbItem {
@@ -16,14 +25,28 @@ interface BreadcrumbItem {
   name: string
 }
 
-export default function MediaPicker({ isOpen, onClose, onSelect, currentUrl, title = 'Select Media' }: MediaPickerProps) {
+export default function MediaPicker({
+  isOpen,
+  onClose,
+  onSelect,
+  title = 'Select Media',
+  type,
+  uploadOnly = false,
+  initialFolderId = null,
+}: MediaPickerProps) {
+  const { t } = useTranslation()
+  const [mode, setMode] = useState<'library' | 'upload'>(uploadOnly ? 'upload' : 'library')
+  const [composingUpload, setComposingUpload] = useState(false)
+  const [creatingFolder, setCreatingFolder] = useState(false)
+  const [newFolderName, setNewFolderName] = useState('')
   const [page, setPage] = useState(1)
   const [pageSize] = useState(24)
   const [searchFileName, setSearchFileName] = useState('')
   const [selectedMedia, setSelectedMedia] = useState<MultimediaResponse | null>(null)
+  const [selectedVariant, setSelectedVariant] = useState<MediaUrlVariant>('original')
 
   // Folder navigation state
-  const [currentFolderId, setCurrentFolderId] = useState<string | null>(null)
+  const [currentFolderId, setCurrentFolderId] = useState<string | null>(initialFolderId)
   const [breadcrumbs, setBreadcrumbs] = useState<BreadcrumbItem[]>([{ id: null, name: 'Root' }])
 
   const { data: currentFolderData } = useFolderById(currentFolderId || '', {
@@ -36,7 +59,15 @@ export default function MediaPicker({ isOpen, onClose, onSelect, currentUrl, tit
     fileName: searchFileName || undefined,
   })
 
+  const createFolder = useCreateFolder({
+    onSuccess: () => {
+      setNewFolderName('')
+      setCreatingFolder(false)
+    },
+  })
+
   // Update breadcrumbs when folder changes
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (!currentFolderId) {
       setBreadcrumbs([{ id: null, name: 'Root' }])
@@ -52,23 +83,14 @@ export default function MediaPicker({ isOpen, onClose, onSelect, currentUrl, tit
   useEffect(() => {
     setPage(1)
   }, [currentFolderId])
-
-  // Reset state when modal closes/opens
-  useEffect(() => {
-    if (!isOpen) {
-      setSelectedMedia(null)
-      setCurrentFolderId(null)
-      setSearchFileName('')
-      setPage(1)
-      setBreadcrumbs([{ id: null, name: 'Root' }])
-    }
-  }, [isOpen])
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   if (!isOpen) return null
 
   const navigateToFolder = (folder: FolderResponse) => {
     setCurrentFolderId(folder.id)
     setSelectedMedia(null)
+    setComposingUpload(false)
   }
 
   const navigateToBreadcrumb = (index: number) => {
@@ -76,12 +98,40 @@ export default function MediaPicker({ isOpen, onClose, onSelect, currentUrl, tit
     setCurrentFolderId(item.id)
     setBreadcrumbs(breadcrumbs.slice(0, index + 1))
     setSelectedMedia(null)
+    setComposingUpload(false)
+  }
+
+  const resetAndClose = () => {
+    setSelectedMedia(null)
+    setSelectedVariant('original')
+    setCurrentFolderId(initialFolderId)
+    setSearchFileName('')
+    setPage(1)
+    setMode(uploadOnly ? 'upload' : 'library')
+    setComposingUpload(false)
+    setCreatingFolder(false)
+    setNewFolderName('')
+    setBreadcrumbs([{ id: null, name: 'Root' }])
+    onClose()
+  }
+
+  const openUpload = () => {
+    setMode('upload')
+    setSelectedMedia(null)
+    setComposingUpload(false)
+  }
+
+  const handleCreateFolder = (event: FormEvent) => {
+    event.preventDefault()
+    const name = newFolderName.trim()
+    if (!name) return
+    createFolder.mutate({ name, parentId: currentFolderId })
   }
 
   const handleSelect = () => {
     if (!selectedMedia) return
-    onSelect(selectedMedia)
-    onClose()
+    onSelect(selectedMedia, selectedVariant)
+    resetAndClose()
   }
 
   const formatFileSize = (bytes: number) => {
@@ -92,6 +142,8 @@ export default function MediaPicker({ isOpen, onClose, onSelect, currentUrl, tit
     return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i]
   }
 
+  const accept = type === 'video' ? 'video/*' : type === 'image' || type === 'gallery' ? 'image/*' : undefined
+
   return (
     <div className="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4">
       <div className="bg-card rounded-lg shadow-xl max-w-5xl w-full border border-border max-h-[90vh] flex flex-col">
@@ -99,38 +151,121 @@ export default function MediaPicker({ isOpen, onClose, onSelect, currentUrl, tit
         <div className="flex items-center justify-between p-6 border-b border-border">
           <h3 className="text-lg font-semibold text-card-foreground">{title}</h3>
           <button
-            onClick={onClose}
+            onClick={resetAndClose}
             className="text-muted-foreground hover:text-foreground"
           >
             <XIcon className="w-5 h-5" />
           </button>
         </div>
 
+        {!uploadOnly && (
+          <div className="px-6 pt-4 flex border border-transparent">
+            <div className="flex border border-border rounded-lg p-1 w-full">
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('library')
+                  setComposingUpload(false)
+                }}
+                className={`flex-1 py-2 rounded-lg text-sm font-medium ${mode === 'library' ? 'bg-primary text-primary-foreground' : 'hover:bg-secondary'}`}
+              >
+                {t('Library')}
+              </button>
+              <button
+                type="button"
+                onClick={openUpload}
+                className={`flex-1 py-2 rounded-lg text-sm font-medium ${mode === 'upload' ? 'bg-primary text-primary-foreground' : 'hover:bg-secondary'}`}
+              >
+                {t('Upload File')}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {mode === 'upload' && composingUpload && currentFolderId ? (
+          <div className="p-6 overflow-y-auto">
+            {currentFolderData ? (
+              <MediaUploadForm
+                folder={{ id: currentFolderData.id, name: currentFolderData.name }}
+                accept={accept}
+                onChangeFolder={() => setComposingUpload(false)}
+                onCancel={resetAndClose}
+                onUploaded={(media) => {
+                  onSelect(media, 'original')
+                  resetAndClose()
+                }}
+              />
+            ) : (
+              <div className="text-center py-12">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
+              </div>
+            )}
+          </div>
+        ) : (
+        <>
         {/* Breadcrumbs + Search */}
         <div className="p-4 border-b border-border space-y-3">
           {/* Breadcrumbs */}
-          <div className="flex items-center gap-2 text-sm">
-            {breadcrumbs.map((crumb, index) => (
-              <div key={crumb.id ?? 'root'} className="flex items-center gap-2">
-                {index > 0 && <ChevronRightIcon className="w-4 h-4 text-muted-foreground" />}
-                <button
-                  onClick={() => navigateToBreadcrumb(index)}
-                  className={`hover:text-primary transition-colors ${
-                    index === breadcrumbs.length - 1
-                      ? 'text-card-foreground font-medium'
-                      : 'text-muted-foreground'
-                  }`}
-                >
-                  {crumb.name}
-                </button>
-              </div>
-            ))}
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-sm min-w-0">
+              {breadcrumbs.map((crumb, index) => (
+                <div key={crumb.id ?? 'root'} className="flex items-center gap-2">
+                  {index > 0 && <ChevronRightIcon className="w-4 h-4 text-muted-foreground" />}
+                  <button
+                    onClick={() => navigateToBreadcrumb(index)}
+                    className={`hover:text-primary transition-colors ${
+                      index === breadcrumbs.length - 1
+                        ? 'text-card-foreground font-medium'
+                        : 'text-muted-foreground'
+                    }`}
+                  >
+                    {crumb.name}
+                  </button>
+                </div>
+              ))}
+            </div>
+            {mode === 'upload' && (
+              <button
+                type="button"
+                onClick={() => setCreatingFolder((open) => !open)}
+                className="shrink-0 px-3 py-1.5 border border-border rounded-lg hover:bg-secondary text-sm flex items-center gap-2"
+              >
+                <FolderPlusIcon className="w-4 h-4" />
+                {t('New Folder')}
+              </button>
+            )}
           </div>
+
+          {mode === 'upload' && creatingFolder && (
+            <form onSubmit={handleCreateFolder} className="flex gap-2">
+              <input
+                type="text"
+                value={newFolderName}
+                onChange={(e) => setNewFolderName(e.target.value)}
+                maxLength={255}
+                required
+                autoFocus
+                placeholder={t('Enter folder name')}
+                className="flex-1 px-4 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+              />
+              <button
+                type="submit"
+                disabled={createFolder.isPending || !newFolderName.trim()}
+                className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50"
+              >
+                {createFolder.isPending ? t('Creating...') : t('Create')}
+              </button>
+            </form>
+          )}
+
+          {mode === 'upload' && !currentFolderId && (
+            <p className="text-sm text-amber-700 dark:text-amber-400">{t('Select a folder before uploading.')}</p>
+          )}
 
           {/* Search */}
           <input
             type="text"
-            placeholder="Search by filename..."
+            placeholder={t("Search by filename...")}
             value={searchFileName}
             onChange={(e) => {
               setSearchFileName(e.target.value)
@@ -145,11 +280,11 @@ export default function MediaPicker({ isOpen, onClose, onSelect, currentUrl, tit
           {isLoading ? (
             <div className="text-center py-12">
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-              <p className="mt-4 text-muted-foreground">Loading media...</p>
+              <p className="mt-4 text-muted-foreground">{t("Loading media...")}</p>
             </div>
           ) : !data?.folders?.length && !data?.multimedia?.length ? (
             <div className="text-center py-12">
-              <p className="text-muted-foreground">This folder is empty</p>
+              <p className="text-muted-foreground">{t("This folder is empty")}</p>
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
@@ -168,7 +303,7 @@ export default function MediaPicker({ isOpen, onClose, onSelect, currentUrl, tit
                     <p className="text-xs font-medium text-card-foreground truncate" title={folder.name}>
                       {folder.name}
                     </p>
-                    <p className="text-xs text-muted-foreground">Folder</p>
+                    <p className="text-xs text-muted-foreground">{t("Folder")}</p>
                   </div>
                 </div>
               ))}
@@ -177,32 +312,27 @@ export default function MediaPicker({ isOpen, onClose, onSelect, currentUrl, tit
               {data?.multimedia?.map((media) => (
                 <div
                   key={media.id}
-                  onClick={() => setSelectedMedia(media)}
-                  className={`cursor-pointer bg-background border-2 rounded-lg overflow-hidden hover:shadow-lg transition-all ${
-                    selectedMedia?.id === media.id
+                  onClick={() => {
+                    if (mode === 'upload') return
+                    setSelectedMedia(media)
+                  }}
+                  className={`bg-background border-2 rounded-lg overflow-hidden transition-all ${
+                    mode === 'upload' ? 'border-border' : 'cursor-pointer hover:shadow-lg'
+                  } ${
+                    mode !== 'upload' && selectedMedia?.id === media.id
                       ? 'border-primary ring-2 ring-primary'
                       : 'border-border'
                   }`}
                 >
-                  <div className="aspect-square bg-secondary flex items-center justify-center">
-                    {media.fileType.startsWith('image') ? (
-                      <img
-                        src={media.thumbnailUrl || media.originalUrl}
-                        alt={media.altText || media.fileName}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="text-muted-foreground">
-                        <FileIcon className="w-8 h-8" />
-                      </div>
-                    )}
+                  <div className="aspect-square relative grid bg-secondary overflow-hidden">
+                    <MediaPreview media={media} />
                   </div>
                   <div className="p-2">
                     <p className="text-xs font-medium text-card-foreground truncate" title={media.fileName}>
                       {media.fileName}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {formatFileSize(media.fileSize)}
+                      {media.isExternal ? (media.provider?.toUpperCase() || t("VIDEO")) : formatFileSize(media.fileSize)}
                     </p>
                   </div>
                 </div>
@@ -218,57 +348,49 @@ export default function MediaPicker({ isOpen, onClose, onSelect, currentUrl, tit
                 disabled={page === 1}
                 className="px-3 py-1 border border-border rounded hover:bg-secondary disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Previous
+                {t("Previous")}
               </button>
               <span className="px-4 py-1 text-sm text-muted-foreground">
-                Page {page} of {data.pagination.pageCount}
+                {t("Page")} {page} of {data.pagination.pageCount}
               </span>
               <button
                 onClick={() => setPage(Math.min(data.pagination.pageCount, page + 1))}
                 disabled={page === data.pagination.pageCount}
                 className="px-3 py-1 border border-border rounded hover:bg-secondary disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Next
+                {t("Next")}
               </button>
             </div>
           )}
         </div>
 
         {/* Selected Media Preview */}
-        {selectedMedia && (
+        {mode === 'library' && selectedMedia && (
           <div className="p-6 border-t border-border bg-secondary/30">
             <div className="flex gap-6">
               <div className="flex-shrink-0">
-                <div className="w-32 h-32 bg-secondary rounded-lg flex items-center justify-center overflow-hidden">
-                  {selectedMedia.fileType.startsWith('image') ? (
-                    <img
-                      src={selectedMedia.thumbnailUrl || selectedMedia.originalUrl}
-                      alt={selectedMedia.altText || selectedMedia.fileName}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <FileIcon className="w-12 h-12 text-muted-foreground" />
-                  )}
+                <div className="relative grid h-32 w-32 overflow-hidden rounded-lg border border-border bg-secondary">
+                  <MediaPreview media={selectedMedia} controls />
                 </div>
               </div>
               <div className="flex-1 min-w-0">
-                <h4 className="text-sm font-semibold text-card-foreground mb-1">Selected Media</h4>
+                <h4 className="text-sm font-semibold text-card-foreground mb-1">{t("Selected Media")}</h4>
                 <p className="text-sm text-muted-foreground truncate">{selectedMedia.fileName}</p>
                 <p className="text-xs text-muted-foreground mb-2">
-                  {formatFileSize(selectedMedia.fileSize)}
-                  {selectedMedia.width && selectedMedia.height &&
-                    ` • ${selectedMedia.width}x${selectedMedia.height}`
+                  {selectedMedia.isExternal 
+                    ? selectedMedia.provider?.toUpperCase() 
+                    : formatFileSize(selectedMedia.fileSize)
                   }
                 </p>
                 <div className="flex flex-wrap gap-2 text-xs">
                   {selectedMedia.originalUrl && (
-                    <span className="px-2 py-0.5 bg-background border border-border rounded">Original</span>
+                    <span className="px-2 py-0.5 bg-background border border-border rounded">{t("Original")}</span>
                   )}
                   {selectedMedia.optimizedUrl && (
-                    <span className="px-2 py-0.5 bg-background border border-border rounded">Optimized</span>
+                    <span className="px-2 py-0.5 bg-background border border-border rounded">{t("Optimized")}</span>
                   )}
                   {selectedMedia.thumbnailUrl && (
-                    <span className="px-2 py-0.5 bg-background border border-border rounded">Thumbnail</span>
+                    <span className="px-2 py-0.5 bg-background border border-border rounded">{t("Thumbnail")}</span>
                   )}
                   {selectedMedia.seoUrl && (
                     <span className="px-2 py-0.5 bg-background border border-border rounded">SEO</span>
@@ -282,19 +404,41 @@ export default function MediaPicker({ isOpen, onClose, onSelect, currentUrl, tit
         {/* Footer */}
         <div className="flex gap-3 justify-end p-6 border-t border-border">
           <button
-            onClick={onClose}
+            onClick={resetAndClose}
             className="px-4 py-2 border border-border rounded-lg hover:bg-secondary"
           >
-            Cancel
+            {t("Cancel")}
           </button>
-          <button
-            onClick={handleSelect}
-            disabled={!selectedMedia}
-            className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            Select
-          </button>
+          {mode === 'upload' ? (
+            <button
+              type="button"
+              onClick={() => setComposingUpload(true)}
+              disabled={!currentFolderId}
+              className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {currentFolderData ? t('Upload in {{folder}}', { folder: currentFolderData.name }) : t('Upload')}
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={openUpload}
+                className="px-4 py-2 border border-border rounded-lg hover:bg-secondary"
+              >
+                {t('Upload')}
+              </button>
+              <button
+                onClick={handleSelect}
+                disabled={!selectedMedia}
+                className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {t("Select")}
+              </button>
+            </>
+          )}
         </div>
+        </>
+        )}
       </div>
     </div>
   )
@@ -308,10 +452,10 @@ function XIcon({ className }: { className?: string }) {
   )
 }
 
-function FileIcon({ className }: { className?: string }) {
+function FolderPlusIcon({ className }: { className?: string }) {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M12 10.5v6m3-3H9m4.06-7.19l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z" />
     </svg>
   )
 }

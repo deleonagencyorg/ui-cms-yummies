@@ -1,26 +1,37 @@
+import i18n from '@/i18n'
 import { useMutation, useQueryClient, type UseMutationOptions } from '@tanstack/react-query'
+import { toast } from 'sonner'
 import {
   multimediaActions,
   type MultimediaResponse,
-  type UploadMultimediaRequest,
+  type CreateMultimediaRequest,
   type UpdateMultimediaRequest,
   type MoveMultimediaRequest,
 } from '@/actions/multimedia'
 import { MULTIMEDIA_KEYS } from '@/queries/multimedia'
 import { FOLDER_KEYS } from '@/queries/folders'
 
+function extractError(error: unknown, fallback: string): string {
+  return (error as { response?: { data?: { error?: string } } }).response?.data?.error || fallback
+}
+
 export const useUploadMultimedia = (
-  options?: Omit<UseMutationOptions<MultimediaResponse, Error, UploadMultimediaRequest>, 'mutationFn'>
+  options?: Omit<UseMutationOptions<MultimediaResponse, Error, CreateMultimediaRequest>, 'mutationFn'>
 ) => {
   const queryClient = useQueryClient()
 
-  return useMutation<MultimediaResponse, Error, UploadMultimediaRequest>({
-    mutationFn: multimediaActions.upload,
+  return useMutation<MultimediaResponse, Error, CreateMultimediaRequest>({
     ...options,
-    onSuccess: async (data, variables, context) => {
+    mutationFn: multimediaActions.create,
+    onSuccess: async (data, variables, context, mutation) => {
       await queryClient.invalidateQueries({ queryKey: MULTIMEDIA_KEYS.lists() })
       await queryClient.invalidateQueries({ queryKey: FOLDER_KEYS.contents() })
-      options?.onSuccess?.(data, variables, context)
+      toast.success(i18n.t('File uploaded successfully!'))
+      options?.onSuccess?.(data, variables, context, mutation)
+    },
+    onError: (error, variables, context, mutation) => {
+      toast.error(extractError(error, i18n.t('Failed to upload file.')))
+      options?.onError?.(error, variables, context, mutation)
     },
   })
 }
@@ -34,13 +45,18 @@ export const useUpdateMultimedia = (
   const queryClient = useQueryClient()
 
   return useMutation<MultimediaResponse, Error, { id: string; data: UpdateMultimediaRequest }>({
-    mutationFn: ({ id, data }) => multimediaActions.update(id, data),
     ...options,
-    onSuccess: async (data, variables, context) => {
+    mutationFn: ({ id, data }) => multimediaActions.update(id, data),
+    onSuccess: async (data, variables, context, mutation) => {
       await queryClient.invalidateQueries({ queryKey: MULTIMEDIA_KEYS.lists() })
       await queryClient.invalidateQueries({ queryKey: FOLDER_KEYS.contents() })
       await queryClient.invalidateQueries({ queryKey: MULTIMEDIA_KEYS.detail(variables.id) })
-      options?.onSuccess?.(data, variables, context)
+      toast.success(i18n.t('Media updated successfully!'))
+      options?.onSuccess?.(data, variables, context, mutation)
+    },
+    onError: (error, variables, context, mutation) => {
+      toast.error(extractError(error, i18n.t('Failed to update media')))
+      options?.onError?.(error, variables, context, mutation)
     },
   })
 }
@@ -51,13 +67,18 @@ export const useDeleteMultimedia = (
   const queryClient = useQueryClient()
 
   return useMutation<void, Error, string>({
-    mutationFn: multimediaActions.delete,
     ...options,
-    onSuccess: async (data, variables, context) => {
+    mutationFn: multimediaActions.delete,
+    onSuccess: async (data, variables, context, mutation) => {
       await queryClient.invalidateQueries({ queryKey: MULTIMEDIA_KEYS.lists() })
       await queryClient.invalidateQueries({ queryKey: FOLDER_KEYS.contents() })
       queryClient.removeQueries({ queryKey: MULTIMEDIA_KEYS.detail(variables) })
-      options?.onSuccess?.(data, variables, context)
+      toast.success(i18n.t('Media deleted successfully!'))
+      options?.onSuccess?.(data, variables, context, mutation)
+    },
+    onError: (error, variables, context, mutation) => {
+      toast.error(extractError(error, i18n.t('Failed to delete media')))
+      options?.onError?.(error, variables, context, mutation)
     },
   })
 }
@@ -71,13 +92,18 @@ export const useMoveMultimedia = (
   const queryClient = useQueryClient()
 
   return useMutation<MultimediaResponse, Error, { id: string; data: MoveMultimediaRequest }>({
-    mutationFn: ({ id, data }) => multimediaActions.move(id, data),
     ...options,
-    onSuccess: async (data, variables, context) => {
+    mutationFn: ({ id, data }) => multimediaActions.move(id, data),
+    onSuccess: async (data, variables, context, mutation) => {
       await queryClient.invalidateQueries({ queryKey: MULTIMEDIA_KEYS.lists() })
       await queryClient.invalidateQueries({ queryKey: FOLDER_KEYS.contents() })
       await queryClient.invalidateQueries({ queryKey: MULTIMEDIA_KEYS.detail(variables.id) })
-      options?.onSuccess?.(data, variables, context)
+      toast.success(i18n.t('Media moved successfully!'))
+      options?.onSuccess?.(data, variables, context, mutation)
+    },
+    onError: (error, variables, context, mutation) => {
+      toast.error(extractError(error, i18n.t('Failed to move media')))
+      options?.onError?.(error, variables, context, mutation)
     },
   })
 }
