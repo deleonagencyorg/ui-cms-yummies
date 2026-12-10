@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { brandActions } from '@/actions/brands'
 import { toast } from 'sonner'
 import TextField from '@/components/TextField'
 import MediaPicker from '@/components/MediaPicker'
+import { MediaUrlPreview } from '@/components/MediaPreview'
 import { ModuleSection } from '@/components/ModulePage'
 import { useSite } from '@/contexts/SiteContext'
 import { useContentLanguage } from '@/lib/contentLanguage'
@@ -13,7 +15,7 @@ import type { MultimediaResponse } from '@/actions/multimedia'
 export interface SectionListField {
   name: string
   label: string
-  type?: 'text' | 'textarea' | 'image' | 'video'
+  type?: 'text' | 'textarea' | 'image' | 'video' | 'brand'
   required?: boolean
   placeholder?: string
   help?: string
@@ -37,13 +39,17 @@ const MEDIA_RELATIONS: Record<string, string> = {
   imageId: 'image',
   mobileImageId: 'mobileImage',
   videoId: 'video',
-  flagImageId: 'flagImage',
   iconId: 'icon',
+  imageChip1Id: 'imageChip1',
+  imageChip2Id: 'imageChip2',
+  imageChip3Id: 'imageChip3',
+  imageChip4Id: 'imageChip4',
+  imageProductPreviewId: 'imageProductPreview',
 }
 
 function mediaUrl(media: MultimediaResponse | undefined): string {
   if (!media) return ''
-  return media.thumbnailUrl || media.originalUrl || ''
+  return media.thumbnailUrl || media.externalUrl || media.originalUrl || ''
 }
 
 function toFormItems(data: Record<string, unknown>[], fields: SectionListField[]): FormItem[] {
@@ -94,6 +100,12 @@ export default function SectionListEditor({
   const [isDirty, setIsDirty] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [picker, setPicker] = useState<{ index: number; field: SectionListField } | null>(null)
+  const needsBrands = fields.some((field) => field.type === 'brand')
+  const brandsQuery = useQuery({
+    queryKey: ['relation-options', 'brands', 'marketing'],
+    queryFn: () => brandActions.getAll({ page: 1, pageSize: 100 }),
+    enabled: needsBrands,
+  })
 
   useEffect(() => {
     if (data) {
@@ -214,11 +226,9 @@ export default function SectionListEditor({
                           {t(field.label)}{field.required ? ' *' : ''}
                         </p>
                         <div className="flex items-center gap-3">
-                          <div className="w-20 h-20 rounded-lg border border-border bg-secondary overflow-hidden flex items-center justify-center">
+                          <div className="relative grid h-20 w-20 overflow-hidden rounded-lg border border-border bg-secondary">
                             {preview ? (
-                              field.type === 'video' && !/\.(webp|png|jpe?g|gif|avif)(\?|$)/i.test(preview)
-                                ? <span className="text-xs text-muted-foreground px-1 text-center">{t("Video selected")}</span>
-                                : <img src={preview} alt="" className="w-full h-full object-cover" />
+                              <MediaUrlPreview url={preview} className="w-full h-full object-cover" />
                             ) : (
                               <span className="text-xs text-muted-foreground">{t("None")}</span>
                             )}
@@ -234,6 +244,29 @@ export default function SectionListEditor({
                             )}
                           </div>
                         </div>
+                        {field.help && <p className="text-xs text-muted-foreground mt-1">{t(field.help)}</p>}
+                      </div>
+                    )
+                  }
+                  if (field.type === 'brand') {
+                    const brands = brandsQuery.data?.data ?? []
+                    const known = brands.some((brand) => brand.slug === item[field.name])
+                    return (
+                      <div key={field.name}>
+                        <label className="block text-sm font-medium text-card-foreground mb-2">
+                          {t(field.label)}{field.required ? ' *' : ''}
+                        </label>
+                        <select
+                          value={item[field.name] ?? ''}
+                          onChange={(event) => setValue(index, field.name, event.target.value)}
+                          className="w-full px-3 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-sm"
+                        >
+                          <option value="">{t("Choose a brand")}</option>
+                          {!known && item[field.name] && <option value={item[field.name]}>{item[field.name]}</option>}
+                          {brands.map((brand) => (
+                            <option key={brand.id} value={brand.slug}>{brand.name}</option>
+                          ))}
+                        </select>
                         {field.help && <p className="text-xs text-muted-foreground mt-1">{t(field.help)}</p>}
                       </div>
                     )

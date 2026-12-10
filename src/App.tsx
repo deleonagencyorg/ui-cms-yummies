@@ -38,7 +38,8 @@ import HomeContent from './pages/HomeContent'
 import AboutUs from './pages/AboutUs'
 import Messages from './pages/Messages'
 import NotFoundTexts from './pages/NotFoundTexts'
-import ZambosTruck from './pages/ZambosTruck'
+import Franchises from './pages/Franchises'
+import Promotions from './pages/Promotions'
 import ProductCategories from './pages/ProductCategories'
 import Gallery from './pages/Gallery'
 
@@ -177,7 +178,7 @@ function App() {
         path="/top-messages"
         element={
           <ProtectedRoute>
-            <TopMessages />
+            <RequireSite modules={['top_messages']}><TopMessages /></RequireSite>
           </ProtectedRoute>
         }
       />
@@ -319,10 +320,18 @@ function App() {
         }
       />
       <Route
-        path="/zambos-truck"
+        path="/franchises"
         element={
           <ProtectedRoute>
-            <RequireSite modules={['zambos_truck']}><ZambosTruck /></RequireSite>
+            <RequireSite modules={['franchises']}><Franchises /></RequireSite>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/promotions"
+        element={
+          <ProtectedRoute>
+            <RequireSite modules={['promotions']}><Promotions /></RequireSite>
           </ProtectedRoute>
         }
       />

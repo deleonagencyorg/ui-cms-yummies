@@ -1,3 +1,4 @@
+import i18n from '@/i18n'
 import { useMutation, useQueryClient, type UseMutationOptions } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import {
@@ -24,11 +25,11 @@ export const useCreateSocialMedia = (
     mutationFn: socialMediaActions.create,
     onSuccess: (...args) => {
       queryClient.invalidateQueries({ queryKey: SOCIAL_MEDIA_KEYS.lists() })
-      toast.success('Social Media created successfully!')
+      toast.success(i18n.t('Social Media created successfully!'))
       options?.onSuccess?.(...args)
     },
     onError: (...args) => {
-      toast.error(extractError(args[0], 'Failed to create social media'))
+      toast.error(extractError(args[0], i18n.t('Failed to create social media')))
       options?.onError?.(...args)
     },
   })
@@ -48,11 +49,11 @@ export const useUpdateSocialMedia = (
       const [, variables] = args
       queryClient.invalidateQueries({ queryKey: SOCIAL_MEDIA_KEYS.lists() })
       queryClient.invalidateQueries({ queryKey: SOCIAL_MEDIA_KEYS.detail(variables.id) })
-      toast.success('Social Media updated successfully!')
+      toast.success(i18n.t('Social Media updated successfully!'))
       options?.onSuccess?.(...args)
     },
     onError: (...args) => {
-      toast.error(extractError(args[0], 'Failed to update social media'))
+      toast.error(extractError(args[0], i18n.t('Failed to update social media')))
       options?.onError?.(...args)
     },
   })
@@ -69,11 +70,11 @@ export const useDeleteSocialMedia = (
       const [, id] = args
       queryClient.invalidateQueries({ queryKey: SOCIAL_MEDIA_KEYS.lists() })
       queryClient.removeQueries({ queryKey: SOCIAL_MEDIA_KEYS.detail(id) })
-      toast.success('Social Media deleted successfully!')
+      toast.success(i18n.t('Social Media deleted successfully!'))
       options?.onSuccess?.(...args)
     },
     onError: (...args) => {
-      toast.error(extractError(args[0], 'Failed to delete social media'))
+      toast.error(extractError(args[0], i18n.t('Failed to delete social media')))
       options?.onError?.(...args)
     },
   })

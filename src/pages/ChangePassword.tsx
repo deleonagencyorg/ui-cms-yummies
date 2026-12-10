@@ -5,12 +5,11 @@ import { toast } from 'sonner'
 import { useChangePassword } from '@/mutations/auth'
 import { useAuth } from '@/contexts/AuthContext'
 
-const DEFAULT_PASSWORD = 'my-company2026'
-
 export default function ChangePassword() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { logout, refreshUser } = useAuth()
+  const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [error, setError] = useState('')
@@ -31,14 +30,14 @@ export default function ChangePassword() {
       return
     }
 
-    if (DEFAULT_PASSWORD === newPassword) {
+    if (currentPassword === newPassword) {
       setError(t('changePassword.errors.samePassword'))
       return
     }
 
     try {
       await changePasswordMutation.mutateAsync({
-        oldPassword: DEFAULT_PASSWORD,
+        oldPassword: currentPassword,
         newPassword,
       })
 
@@ -86,6 +85,20 @@ export default function ChangePassword() {
           )}
 
           <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-card-foreground mb-2">
+                {t('changePassword.fields.currentPassword')}
+              </label>
+              <input
+                type="password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                required
+                className="w-full px-4 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                placeholder="••••••••"
+              />
+            </div>
+
             <div>
               <label className="block text-sm font-medium text-card-foreground mb-2">
                 {t('changePassword.fields.newPassword')}

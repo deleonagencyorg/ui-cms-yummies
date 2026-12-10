@@ -1,10 +1,12 @@
 import { useTranslation } from 'react-i18next'
+import { languageLabel, usePrefillLanguage } from '@/lib/contentLanguage'
 import { useState, useMemo, useEffect } from 'react'
 import ModulePage from '@/components/ModulePage'
 import SectionListEditor, { type SectionListField } from '@/components/SectionListEditor'
 import { API_ENDPOINTS } from '@/constants/api'
 import Pagination from '@/components/Pagination'
 import MediaPicker from '@/components/MediaPicker'
+import MediaPreview from '@/components/MediaPreview'
 import { useSite } from '@/contexts/SiteContext'
 import type { MultimediaResponse } from '@/actions/multimedia'
 import type {
@@ -27,8 +29,6 @@ import {
   createColumnHelper,
   type ColumnDef,
 } from '@tanstack/react-table'
-import 'lite-youtube-embed'
-import 'lite-youtube-embed/src/lite-yt-embed.css'
 
 const columnHelper = createColumnHelper<HealthConfig>()
 
@@ -114,10 +114,6 @@ function mediaPreviewUrl(media: MultimediaResponse | null | undefined): string |
   return media.optimizedUrl || media.originalUrl || media.thumbnailUrl || null
 }
 
-function isYouTubeMedia(media: MultimediaResponse | null | undefined): boolean {
-  return Boolean(media?.provider === 'youtube' && media.videoId)
-}
-
 export function HealthPageContent() {
   const { t } = useTranslation()
   const { selectedSiteId } = useSite()
@@ -130,6 +126,7 @@ export function HealthPageContent() {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
   const [selectedHealth, setSelectedHealth] = useState<HealthConfig | null>(null)
   const [formData, setFormData] = useState<HealthFormData>(createInitialFormData())
+  usePrefillLanguage(formData.languageCode, setFormData)
   const [mediaPickerTarget, setMediaPickerTarget] = useState<MediaPickerTarget | null>(null)
 
   useEffect(() => {
@@ -405,7 +402,7 @@ export function HealthPageContent() {
               <option value="">{t("All languages")}</option>
               {(languagesData?.data || []).map((lang) => (
                 <option key={lang.code} value={lang.code}>
-                  {lang.name} ({lang.nativeName})
+                  {languageLabel(lang, t)}
                 </option>
               ))}
             </select>
@@ -667,7 +664,7 @@ function HealthFormModal({
                   <option value="">{t("Select language")}</option>
                   {languages.map((lang) => (
                     <option key={lang.code} value={lang.code}>
-                      {lang.name} ({lang.nativeName})
+                      {languageLabel(lang, t)}
                     </option>
                   ))}
                 </select>
@@ -912,21 +909,9 @@ function HealthFormModal({
                           <label className="block text-sm font-medium text-card-foreground mb-2">
                             {t("Preview")}
                           </label>
-                          {isYouTubeMedia(item.video) ? (
-                            <div className="max-w-md overflow-hidden rounded-lg border border-border">
-                              <lite-youtube
-                                videoid={item.video.videoId!}
-                                playlabel={item.title || item.video.fileName}
-                              />
-                            </div>
-                          ) : (
-                            <div className="flex items-center gap-2 bg-background px-3 py-2 rounded-lg border border-border w-fit max-w-full">
-                              <VideoIcon className="w-4 h-4 shrink-0" />
-                              <span className="text-sm text-foreground truncate">
-                                {item.video.fileName}
-                              </span>
-                            </div>
-                          )}
+                          <div className="relative grid w-full max-w-md aspect-video overflow-hidden rounded-lg border border-border bg-secondary">
+                            <MediaPreview media={item.video} controls className="w-full h-full object-contain" />
+                          </div>
                         </div>
                       )}
 

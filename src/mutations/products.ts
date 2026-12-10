@@ -1,3 +1,4 @@
+import i18n from '@/i18n'
 import { useMutation, useQueryClient, type UseMutationOptions } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import {
@@ -22,11 +23,11 @@ export const useCreateProduct = (
     mutationFn: productActions.create,
     onSuccess: (data, variables, context, mutation) => {
       queryClient.invalidateQueries({ queryKey: PRODUCT_KEYS.lists() })
-      toast.success('Product created successfully!')
+      toast.success(i18n.t('Product created successfully!'))
       options?.onSuccess?.(data, variables, context, mutation)
     },
     onError: (error, variables, context, mutation) => {
-      toast.error(extractError(error, 'Failed to create product'))
+      toast.error(extractError(error, i18n.t('Failed to create product')))
       options?.onError?.(error, variables, context, mutation)
     },
   })
@@ -46,11 +47,11 @@ export const useUpdateProduct = (
     onSuccess: (data, variables, context, mutation) => {
       queryClient.invalidateQueries({ queryKey: PRODUCT_KEYS.lists() })
       queryClient.invalidateQueries({ queryKey: PRODUCT_KEYS.detail(variables.id) })
-      toast.success('Product updated successfully!')
+      toast.success(i18n.t('Product updated successfully!'))
       options?.onSuccess?.(data, variables, context, mutation)
     },
     onError: (error, variables, context, mutation) => {
-      toast.error(extractError(error, 'Failed to update product'))
+      toast.error(extractError(error, i18n.t('Failed to update product')))
       options?.onError?.(error, variables, context, mutation)
     },
   })
@@ -67,11 +68,11 @@ export const useDeleteProduct = (
     onSuccess: (data, variables, context, mutation) => {
       queryClient.invalidateQueries({ queryKey: PRODUCT_KEYS.lists() })
       queryClient.removeQueries({ queryKey: PRODUCT_KEYS.detail(variables) })
-      toast.success('Product deleted successfully!')
+      toast.success(i18n.t('Product deleted successfully!'))
       options?.onSuccess?.(data, variables, context, mutation)
     },
     onError: (error, variables, context, mutation) => {
-      toast.error(extractError(error, 'Failed to delete product'))
+      toast.error(extractError(error, i18n.t('Failed to delete product')))
       options?.onError?.(error, variables, context, mutation)
     },
   })

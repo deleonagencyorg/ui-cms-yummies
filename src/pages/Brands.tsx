@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react'
+import { languageLabel } from '@/lib/contentLanguage'
 import Layout from '@/components/Layout'
 import Pagination from '@/components/Pagination'
 import MediaPicker from '@/components/MediaPicker'
@@ -272,6 +273,9 @@ export default function Brands() {
               </h2>
               <p className="text-muted-foreground mt-1">
                 {t("Manage your brands and their translations")}
+              </p>
+              <p className="text-muted-foreground">
+                {t("Logo, name, color and website are edited here. Hero and chip images are edited in Home, under Brands.")}
               </p>
             </div>
             <button
@@ -836,7 +840,7 @@ function BrandLanguageForm({
             <option value="">{t("Select language")}</option>
             {selectableLanguages.map((lang) => (
               <option key={lang!.code} value={lang!.code}>
-                {lang!.name} ({lang!.nativeName})
+                {languageLabel(lang!, t)}
               </option>
             ))}
           </select>

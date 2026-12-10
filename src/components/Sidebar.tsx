@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import { useSite } from '@/contexts/SiteContext'
 import { useSites } from '@/queries/sites'
-import { useSiteModules } from '@/lib/siteModules'
 import { PATH_MODULES } from '@/constants/siteModules'
 import { useTranslation } from 'react-i18next'
 import Dropdown, { DropdownItem, DropdownDivider } from '@/components/Dropdown'
@@ -19,7 +18,6 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const { user, logout } = useAuth()
   const { selectedSiteId, setSelectedSiteId } = useSite()
   const { data: sitesData } = useSites({ page: 1, pageSize: 100 })
-  const { isPathEnabled } = useSiteModules()
   const { t, i18n } = useTranslation()
   const language = i18n.language === 'es' ? 'es' : 'en'
 
@@ -58,7 +56,8 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         { name: t('nav.health'), path: '/health', icon: HealthIcon },
         { name: t('nav.descubrenos'), path: '/descubrenos', icon: DescubrenosIcon },
         { name: t('nav.gallery'), path: '/gallery', icon: GalleryIcon },
-        { name: t('nav.zambosTruck'), path: '/zambos-truck', icon: ZambosTruckIcon },
+        { name: t('nav.franchises'), path: '/franchises', icon: FranchisesIcon },
+        { name: t('nav.promotions'), path: '/promotions', icon: PromotionsIcon },
         { name: t("Page not found"), path: '/not-found-page', icon: PagesIcon },
       ],
     },
@@ -91,7 +90,8 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
     },
   ]
 
-  const isActive = (path: string) => location.pathname === path
+  const isActive = (path: string) =>
+    location.pathname === path || (path !== '/' && location.pathname.startsWith(`${path}/`))
 
   const siteScopedPaths = new Set([
     ...Object.keys(PATH_MODULES),
@@ -178,7 +178,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           {/* Navigation */}
           <nav className="flex-1 px-4 py-4 space-y-2 overflow-y-auto">
             {navGroups.map((group) => {
-              const items = group.items.filter((item) => !selectedSiteId || isPathEnabled(item.path))
+              const items = group.items
               if (items.length === 0) return null
               return (
                 <div key={group.label || 'general'} className="space-y-1">
@@ -195,11 +195,11 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                       return (
                         <div
                           key={item.path}
-                          className="flex items-center gap-3 px-4 py-2 rounded-lg text-muted-foreground/50 cursor-not-allowed opacity-50"
+                          className="flex items-center gap-3 px-4 py-2 rounded-lg text-muted-foreground/50 cursor-not-allowed opacity-50 min-w-0"
                           title={t('nav.selectSiteFirst') || 'Please select a site first'}
                         >
                           <Icon className="w-5 h-5" />
-                          <span>{item.name}</span>
+                          <span className="truncate">{item.name}</span>
                           {siteScopedPaths.has(item.path) && (
                             <LockIcon className="w-4 h-4 ml-auto" />
                           )}
@@ -212,14 +212,14 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                         key={item.path}
                         to={item.path}
                         onClick={onClose}
-                        className={`flex items-center gap-3 px-4 py-2 rounded-lg transition-colors ${
+                        className={`flex items-center gap-3 px-4 py-2 rounded-lg transition-colors min-w-0 ${
                           isActive(item.path)
                             ? 'bg-primary/10 text-primary font-medium'
                             : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
                         }`}
                       >
                         <Icon className="w-5 h-5" />
-                        <span>{item.name}</span>
+                        <span className="truncate">{item.name}</span>
                       </Link>
                     )
                   })}
@@ -724,10 +724,19 @@ function SiteSettingsIcon({ className }: { className?: string }) {
   )
 }
 
-function ZambosTruckIcon({ className }: { className?: string }) {
+function FranchisesIcon({ className }: { className?: string }) {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.25h-6a1.125 1.125 0 00-1.125 1.125v9.375m6-10.5V18.75m0 0h6" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" />
+    </svg>
+  )
+}
+
+function PromotionsIcon({ className }: { className?: string }) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M6 6h.008v.008H6V6z" />
     </svg>
   )
 }
@@ -774,7 +783,7 @@ function ContactIcon({ className }: { className?: string }) {
       stroke="currentColor"
       className={className}
     >
-      {/* Cabeza */}
+      {/* Head */}
       <circle cx="9" cy="7" r="3" />
       {/* Torso */}
       <path
@@ -782,7 +791,7 @@ function ContactIcon({ className }: { className?: string }) {
         strokeLinejoin="round"
         d="M4.5 19.5c0-3.75 2.5-6 4.5-6s4.5 2.25 4.5 6"
       />
-      {/* Líneas horizontales */}
+      {/* Horizontal lines */}
       <path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5h5.25" />
       <path strokeLinecap="round" strokeLinejoin="round" d="M15 14.25h5.25" />
       <path strokeLinecap="round" strokeLinejoin="round" d="M15 18h5.25" />

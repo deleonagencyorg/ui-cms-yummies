@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
+import { useSiteModules } from '@/lib/siteModules'
 import ThemeToggle from '@/components/ThemeToggle'
 
 interface NavbarProps {
@@ -9,7 +10,8 @@ interface NavbarProps {
 
 export default function Navbar({ onMenuClick }: NavbarProps) {
   const { t } = useTranslation()
-  const { user, logout } = useAuth()
+  const { logout } = useAuth()
+  const { selectedSite } = useSiteModules()
   const navigate = useNavigate()
 
   const handleLogout = () => {
@@ -18,7 +20,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
   }
 
   return (
-    <nav className="fixed top-0 left-0 right-0 h-16 bg-card border-b border-border z-30 lg:pl-64">
+    <nav className="fixed top-0 right-0 h-16 bg-card border-b border-border z-30 left-0 lg:left-64">
       <div className="flex items-center justify-between h-full px-4 sm:px-6">
         {/* Left side - Menu button (mobile) */}
         <div className="flex items-center gap-4">
@@ -43,8 +45,8 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
             </svg>
           </button>
 
-          <h1 className="text-lg font-semibold text-card-foreground hidden sm:block">
-            {t("Welcome back,")} {user?.name}
+          <h1 className="text-lg font-semibold text-card-foreground truncate">
+            {selectedSite?.name || t('nav.selectSite')}
           </h1>
         </div>
 
@@ -53,7 +55,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
           <ThemeToggle />
           <button
             onClick={handleLogout}
-            className="bg-red-600 dark:bg-red-700 text-white px-4 py-2 rounded-md hover:bg-red-700 dark:hover:bg-red-800 transition-colors text-sm font-medium"
+            className="px-3 py-2 rounded-md text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
           >
             {t("Logout")}
           </button>

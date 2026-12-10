@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 
 interface ModalProps {
   title: string
@@ -15,6 +16,7 @@ export default function Modal({
   maxWidth = 'max-w-md',
   scrollBody = false,
 }: ModalProps) {
+  const { t } = useTranslation()
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
       <div
@@ -31,6 +33,7 @@ export default function Modal({
           <button
             type="button"
             onClick={onClose}
+            aria-label={t("Close")}
             className="text-muted-foreground hover:text-foreground"
           >
             <XIcon className="w-5 h-5" />

@@ -1,3 +1,4 @@
+import i18n from '@/i18n'
 import { useMutation, useQueryClient, type UseMutationOptions } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import {
@@ -21,11 +22,11 @@ export const useCreateApiToken = (
     mutationFn: apiTokenActions.create,
     onSuccess: (data, variables, context, mutation) => {
       queryClient.invalidateQueries({ queryKey: API_TOKEN_KEYS.lists() })
-      toast.success('API Token created successfully!')
+      toast.success(i18n.t('API Token created successfully!'))
       options?.onSuccess?.(data, variables, context, mutation)
     },
     onError: (error, variables, context, mutation) => {
-      toast.error(extractError(error, 'Failed to create API token'))
+      toast.error(extractError(error, i18n.t('Failed to create API token')))
       options?.onError?.(error, variables, context, mutation)
     },
   })
@@ -41,11 +42,11 @@ export const useRevokeApiToken = (
     mutationFn: apiTokenActions.revoke,
     onSuccess: (data, variables, context, mutation) => {
       queryClient.invalidateQueries({ queryKey: API_TOKEN_KEYS.lists() })
-      toast.success('API Token revoked successfully!')
+      toast.success(i18n.t('API Token revoked successfully!'))
       options?.onSuccess?.(data, variables, context, mutation)
     },
     onError: (error, variables, context, mutation) => {
-      toast.error(extractError(error, 'Failed to revoke API token'))
+      toast.error(extractError(error, i18n.t('Failed to revoke API token')))
       options?.onError?.(error, variables, context, mutation)
     },
   })
@@ -61,11 +62,11 @@ export const useDeleteApiToken = (
     mutationFn: apiTokenActions.delete,
     onSuccess: (data, variables, context, mutation) => {
       queryClient.invalidateQueries({ queryKey: API_TOKEN_KEYS.lists() })
-      toast.success('API Token deleted successfully!')
+      toast.success(i18n.t('API Token deleted successfully!'))
       options?.onSuccess?.(data, variables, context, mutation)
     },
     onError: (error, variables, context, mutation) => {
-      toast.error(extractError(error, 'Failed to delete API token'))
+      toast.error(extractError(error, i18n.t('Failed to delete API token')))
       options?.onError?.(error, variables, context, mutation)
     },
   })

@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next'
+import { languageLabel, usePrefillLanguage } from '@/lib/contentLanguage'
 import { useState, useMemo, useEffect } from 'react'
 import Layout from '@/components/Layout'
 import Pagination from '@/components/Pagination'
 import MediaPicker from '@/components/MediaPicker'
+import { InstagramEmbedPreview } from '@/components/MediaPreview'
 import { useSite } from '@/contexts/SiteContext'
 import type { MultimediaResponse } from '@/actions/multimedia'
 import type {
@@ -130,7 +132,7 @@ function toInstagramEmbedUrl(url: string): string {
 
     parsed.search = ''
     parsed.hash = ''
-    const path = parsed.pathname.replace(/\/+$/, '')
+    const path = parsed.pathname.replace(/\/+$/, '').replace(/\/reels(?=\/|$)/i, '/reel')
     if (path.endsWith('/embed')) {
       return `${parsed.origin}${path}/`
     }
@@ -161,6 +163,7 @@ export default function DescubrenosPage() {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
   const [selectedItem, setSelectedItem] = useState<Descubrenos | null>(null)
   const [formData, setFormData] = useState<DescubrenosFormData>(createInitialFormData())
+  usePrefillLanguage(formData.languageCode, setFormData)
   const [mediaPickerTarget, setMediaPickerTarget] = useState<MediaPickerTarget | null>(null)
 
   useEffect(() => {
@@ -435,7 +438,7 @@ export default function DescubrenosPage() {
               <option value="">{t("All languages")}</option>
               {(languagesData?.data || []).map((lang) => (
                 <option key={lang.code} value={lang.code}>
-                  {lang.name} ({lang.nativeName})
+                  {languageLabel(lang, t)}
                 </option>
               ))}
             </select>
@@ -699,7 +702,7 @@ function DescubrenosFormModal({
                   <option value="">{t("Select language")}</option>
                   {languages.map((lang) => (
                     <option key={lang.code} value={lang.code}>
-                      {lang.name} ({lang.nativeName})
+                      {languageLabel(lang, t)}
                     </option>
                   ))}
                 </select>
@@ -865,6 +868,11 @@ function DescubrenosFormModal({
                       />
                     </div>
                   </div>
+
+                  <InstagramEmbedPreview
+                    url={post.postUrl || post.embedUrl}
+                    className="aspect-square w-full max-w-[220px] overflow-hidden rounded-lg border border-border"
+                  />
 
                   <div>
                     <label className="block text-sm font-medium text-card-foreground mb-2">

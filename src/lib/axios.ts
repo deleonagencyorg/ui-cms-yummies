@@ -82,7 +82,8 @@ axiosInstance.interceptors.response.use(
     // Skip token refresh for login and other auth endpoints
     const isAuthEndpoint = originalRequest.url?.includes('/auth/login') ||
                           originalRequest.url?.includes('/auth/forgot-password') ||
-                          originalRequest.url?.includes('/auth/reset-password')
+                          originalRequest.url?.includes('/auth/reset-password') ||
+                          originalRequest.url?.includes('/auth/change-password')
 
     // If error is 401 and we haven't retried yet
     if (error.response?.status === 401 && !originalRequest._retry && !isAuthEndpoint) {
@@ -132,7 +133,7 @@ axiosInstance.interceptors.response.use(
         }
 
         processQueue(null, accessToken)
-        return axiosInstance(originalRequest)
+        return await axiosInstance(originalRequest)
       } catch (refreshError) {
         processQueue(refreshError as Error, null)
         localStorage.removeItem(TOKEN_STORAGE_KEY)

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { languageLabel, usePrefillLanguage } from '@/lib/contentLanguage'
 import { useState, useMemo, useEffect } from 'react'
 import Layout from '@/components/Layout'
 import Pagination from '@/components/Pagination'
@@ -97,6 +98,7 @@ export function SocialMediaContent() {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
   const [selectedItem, setSelectedItem] = useState<SocialMedia | null>(null)
   const [formData, setFormData] = useState<SocialMediaFormData>(createInitialFormData())
+  usePrefillLanguage(formData.languageCode, setFormData)
   const [isMediaPickerOpen, setIsMediaPickerOpen] = useState(false)
 
   useEffect(() => {
@@ -297,7 +299,7 @@ export function SocialMediaContent() {
               <option value="">{t("All languages")}</option>
               {(languagesData?.data || []).map((lang) => (
                 <option key={lang.code} value={lang.code}>
-                  {lang.name} ({lang.nativeName})
+                  {languageLabel(lang, t)}
                 </option>
               ))}
             </select>
@@ -516,7 +518,7 @@ function SocialMediaFormModal({
               <option value="">{t("Select language")}</option>
               {languages.map((lang) => (
                 <option key={lang.code} value={lang.code}>
-                  {lang.name} ({lang.nativeName})
+                  {languageLabel(lang, t)}
                 </option>
               ))}
             </select>

@@ -1,3 +1,4 @@
+import i18n from '@/i18n'
 import { useMutation, useQueryClient, type UseMutationOptions } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import {
@@ -22,11 +23,11 @@ export const useCreateProfile = (
     mutationFn: profileActions.create,
     onSuccess: (data, variables, context, mutation) => {
       queryClient.invalidateQueries({ queryKey: PROFILE_KEYS.lists() })
-      toast.success('Profile created successfully!')
+      toast.success(i18n.t('Profile created successfully!'))
       options?.onSuccess?.(data, variables, context, mutation)
     },
     onError: (error, variables, context, mutation) => {
-      toast.error(extractError(error, 'Failed to create profile'))
+      toast.error(extractError(error, i18n.t('Failed to create profile')))
       options?.onError?.(error, variables, context, mutation)
     },
   })
@@ -46,11 +47,11 @@ export const useUpdateProfile = (
     onSuccess: (data, variables, context, mutation) => {
       queryClient.invalidateQueries({ queryKey: PROFILE_KEYS.lists() })
       queryClient.invalidateQueries({ queryKey: PROFILE_KEYS.detail(variables.id) })
-      toast.success('Profile updated successfully!')
+      toast.success(i18n.t('Profile updated successfully!'))
       options?.onSuccess?.(data, variables, context, mutation)
     },
     onError: (error, variables, context, mutation) => {
-      toast.error(extractError(error, 'Failed to update profile'))
+      toast.error(extractError(error, i18n.t('Failed to update profile')))
       options?.onError?.(error, variables, context, mutation)
     },
   })
@@ -67,11 +68,11 @@ export const useDeleteProfile = (
     onSuccess: (data, variables, context, mutation) => {
       queryClient.invalidateQueries({ queryKey: PROFILE_KEYS.lists() })
       queryClient.removeQueries({ queryKey: PROFILE_KEYS.detail(variables) })
-      toast.success('Profile deleted successfully!')
+      toast.success(i18n.t('Profile deleted successfully!'))
       options?.onSuccess?.(data, variables, context, mutation)
     },
     onError: (error, variables, context, mutation) => {
-      toast.error(extractError(error, 'Failed to delete profile'))
+      toast.error(extractError(error, i18n.t('Failed to delete profile')))
       options?.onError?.(error, variables, context, mutation)
     },
   })

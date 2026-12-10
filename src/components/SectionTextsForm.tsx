@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import TextField from '@/components/TextField'
 import MediaPicker from '@/components/MediaPicker'
+import { MediaUrlPreview } from '@/components/MediaPreview'
 import { ModuleSection } from '@/components/ModulePage'
 import { useSite } from '@/contexts/SiteContext'
 import { useContentLanguage } from '@/lib/contentLanguage'
@@ -107,9 +108,9 @@ export default function SectionTextsForm({ title, description, fields }: Section
                 <div>
                   <p className="block text-sm font-medium text-card-foreground mb-2">{t(field.label)}</p>
                   <div className="flex items-center gap-3">
-                    <div className="w-20 h-20 rounded-lg border border-border bg-secondary overflow-hidden flex items-center justify-center">
+                    <div className="relative grid h-20 w-20 overflow-hidden rounded-lg border border-border bg-secondary">
                       {values[field.key]
-                        ? <img src={values[field.key]} alt="" className="w-full h-full object-contain" />
+                        ? <MediaUrlPreview url={values[field.key]} className="w-full h-full object-contain" />
                         : <span className="text-xs text-muted-foreground">{t("None")}</span>}
                     </div>
                     <div className="flex flex-col gap-2">

@@ -19,7 +19,6 @@ export default function Login() {
 
     try {
       await login(email, password)
-      // Wait a moment for the toast to be visible before navigating
       setTimeout(() => {
         navigate('/')
       }, 500)

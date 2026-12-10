@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react'
 import Layout from '@/components/Layout'
-import SiteModulesField from '@/components/SiteModulesField'
 import HomeSectionsField from '@/components/HomeSectionsField'
+import { SITE_MODULES } from '@/constants/siteModules'
 import { SITE_TEMPLATE_OPTIONS, type SiteTemplateKey } from '@/constants/siteTemplates'
 import Pagination from '@/components/Pagination'
 import MediaPicker, { type MediaUrlVariant } from '@/components/MediaPicker'
@@ -42,7 +42,7 @@ export default function Sites() {
     defaultLanguageCode: 'en',
     status: 'active',
     sitemapEnabled: true,
-    enabledModules: [],
+    enabledModules: [...SITE_MODULES],
     template: 'standard',
     homeSections: [],
   })
@@ -92,7 +92,7 @@ export default function Sites() {
       defaultLanguageCode: 'en',
       status: 'active',
       sitemapEnabled: true,
-      enabledModules: [],
+      enabledModules: [...SITE_MODULES],
       template: 'standard',
       homeSections: [],
     })
@@ -115,7 +115,7 @@ export default function Sites() {
       facebookPixelId: site.facebookPixelId || '',
       robotsTxt: site.robotsTxt || '',
       sitemapEnabled: site.sitemapEnabled,
-      enabledModules: site.enabledModules ?? [],
+      enabledModules: [...SITE_MODULES],
       template: site.template ?? 'standard',
       homeSections: site.homeSections ?? [],
     })
@@ -191,14 +191,6 @@ export default function Sites() {
           </span>
         ),
       }),
-      columnHelper.accessor('enabledModules', {
-        header: t("Modules"),
-        cell: (info) => (
-          <span className="text-sm text-muted-foreground">
-            {t("{{count}} active", { count: info.getValue()?.length ?? 0 })}
-          </span>
-        ),
-      }),
       columnHelper.display({
         id: 'actions',
         header: () => <span className="text-right block">{t("Actions")}</span>,
@@ -250,7 +242,7 @@ export default function Sites() {
       facebookPixelId: formData.facebookPixelId || undefined,
       robotsTxt: formData.robotsTxt || undefined,
       sitemapEnabled: formData.sitemapEnabled,
-      enabledModules: formData.enabledModules ?? [],
+      enabledModules: [...SITE_MODULES],
       template: formData.template ?? 'standard',
       homeSections: formData.homeSections ?? [],
     })
@@ -277,7 +269,7 @@ export default function Sites() {
         facebookPixelId: formData.facebookPixelId || undefined,
         robotsTxt: formData.robotsTxt || undefined,
         sitemapEnabled: formData.sitemapEnabled,
-        enabledModules: formData.enabledModules ?? [],
+        enabledModules: [...SITE_MODULES],
         template: formData.template ?? 'standard',
         homeSections: formData.homeSections ?? [],
       }
@@ -521,17 +513,10 @@ export default function Sites() {
               </div>
             </div>
 
-            <SiteModulesField
-              value={formData.enabledModules ?? []}
-              onChange={(enabledModules) => setFormData({ ...formData, enabledModules })}
+            <HomeSectionsField
+              value={formData.homeSections ?? []}
+              onChange={(homeSections) => setFormData({ ...formData, homeSections })}
             />
-
-            {(formData.enabledModules ?? []).includes('home') && (
-              <HomeSectionsField
-                value={formData.homeSections ?? []}
-                onChange={(homeSections) => setFormData({ ...formData, homeSections })}
-              />
-            )}
 
             {/* SEO */}
             <div>
