@@ -26,6 +26,8 @@ export interface UserResponse {
   name: string
   email: string
   mustChangePassword: boolean
+  /** Root users manage site environments and can override the deploy review gate. */
+  isRoot?: boolean
   lastLoginAt?: string
   createdAt: string
   updatedAt: string

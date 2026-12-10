@@ -24,6 +24,7 @@ import TopMessages from '@/pages/TopMessages'
 import News from '@/pages/News'
 import Multimedia from '@/pages/Multimedia'
 import Sites from '@/pages/Sites'
+import Deployments from '@/pages/Deployments'
 import Pages from '@/pages/Pages'
 import ChangePassword from '@/pages/ChangePassword'
 import Health from './pages/Health'
@@ -203,6 +204,14 @@ function App() {
         element={
           <ProtectedRoute>
             <Sites />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/deployments"
+        element={
+          <ProtectedRoute>
+            <RequireSite><Deployments /></RequireSite>
           </ProtectedRoute>
         }
       />
