@@ -23,6 +23,9 @@ export interface SiteResponse {
   enabledModules: SiteModuleKey[]
   template: SiteTemplateKey
   homeSections: string[]
+  /** Bumped by the API on every content change; used by the deploy review gate. */
+  contentVersion?: number
+  contentUpdatedAt?: string
   createdAt: string
   updatedAt: string
 }

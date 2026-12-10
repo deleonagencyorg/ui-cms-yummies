@@ -1,4 +1,6 @@
 import { useState, useMemo } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useSite } from '@/contexts/SiteContext'
 import Layout from '@/components/Layout'
 import HomeSectionsField from '@/components/HomeSectionsField'
 import { SITE_MODULES } from '@/constants/siteModules'
@@ -24,7 +26,8 @@ const SITE_STATUSES = ['active', 'inactive', 'maintenance'] as const
 
 export default function Sites() {
   const { t } = useTranslation()
-  useTranslation()
+  const navigate = useNavigate()
+  const { setSelectedSiteId } = useSite()
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
   const [searchName, setSearchName] = useState('')
@@ -139,7 +142,7 @@ export default function Sites() {
         ),
       }),
       columnHelper.accessor('domain', {
-        header: t("Domain"),
+        header: t("Production domain"),
         cell: (info) => (
           <a
             href={`https://${info.getValue()}`}
@@ -197,6 +200,16 @@ export default function Sites() {
         cell: ({ row }) => (
           <div className="flex gap-2 justify-end">
             <button
+              onClick={() => {
+                setSelectedSiteId(row.original.id)
+                navigate('/deployments')
+              }}
+              className="text-primary hover:text-primary/80"
+              title={t("Deployments")}
+            >
+              <DeployIcon className="w-5 h-5" />
+            </button>
+            <button
               onClick={() => openEditModal(row.original)}
               className="text-primary hover:text-primary/80"
               title={t("Edit")}
@@ -214,7 +227,7 @@ export default function Sites() {
         ),
       }),
     ],
-    [t]
+    [t, navigate, setSelectedSiteId]
   )
 
   const table = useReactTable({
@@ -429,7 +442,7 @@ export default function Sites() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-card-foreground mb-2">
-                    {t("Domain *")}
+                    {t("Production domain *")}
                   </label>
                   <input
                     type="text"
@@ -440,6 +453,9 @@ export default function Sites() {
                     placeholder="example.com"
                     className="w-full px-4 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                   />
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {t("The canonical public domain. Staging and other environments are managed in Deployments.")}
+                  </p>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-card-foreground mb-2">
@@ -855,6 +871,14 @@ function PhotoIcon({ className }: { className?: string }) {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}>
       <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+    </svg>
+  )
+}
+
+function DeployIcon({ className }: { className?: string }) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M12 16.5V9.75m0 0 3 3m-3-3-3 3M6.75 19.5a4.5 4.5 0 0 1-1.41-8.775 5.25 5.25 0 0 1 10.233-2.33 3 3 0 0 1 3.758 3.848A3.752 3.752 0 0 1 18 19.5H6.75Z" />
     </svg>
   )
 }
