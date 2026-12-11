@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/shared/components/atoms/button';
 import { ColumnMenu } from './column_menu';
@@ -116,6 +116,15 @@ export function DataTable<T>({
   const firstLoad = loading && data.length === 0;
   const failed = !!error && data.length === 0 && !loading;
   const isEmpty = data.length === 0 && !loading && !failed;
+
+  // Deleting the last row of the last page, or an old link, leaves the page past
+  // the end: go to the last one that exists.
+  const lastPage = Math.max(1, Math.ceil(total / pageSize));
+  const pastEnd = isEmpty && total > 0 && page > lastPage;
+  useEffect(() => {
+    if (pastEnd) onPageChange?.(lastPage);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `onPageChange` is new on every render
+  }, [pastEnd, lastPage]);
 
   const chips: ActiveFilter[] = [...activeFilters];
   for (const column of columns) {

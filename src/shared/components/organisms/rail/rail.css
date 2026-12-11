@@ -397,7 +397,7 @@
     position: relative;
   }
 
-  .rail__sortable .rail__item{
+  .rail__sortable .rail__item {
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
@@ -408,7 +408,7 @@
   }
 
   /* The lift sits on the row: the wrapper's transform belongs to the drag. */
-  .rail__sortable--dragging .rail__item{
+  .rail__sortable--dragging .rail__item {
     background-color: var(--popover-bg);
     box-shadow: 0 16px 38px rgba(0, 0, 0, 0.34);
     scale: 1.03;
@@ -430,17 +430,17 @@
     touch-action: none;
   }
 
-  .rail--reordering .rail__sortable .rail__item{
+  .rail--reordering .rail__sortable .rail__item {
     cursor: grab;
     animation: rail-jiggle-a 0.3s ease-in-out var(--jiggle-offset, 0s) infinite;
   }
 
-  .rail--reordering .rail__sortable:nth-child(even) > .rail__item{
+  .rail--reordering .rail__sortable:nth-child(even) .rail__item {
     animation-name: rail-jiggle-b;
     animation-duration: 0.34s;
   }
 
-  .rail--reordering .rail__sortable--dragging .rail__item{
+  .rail--reordering .rail__sortable--dragging .rail__item {
     animation: none;
     cursor: grabbing;
   }
@@ -556,12 +556,10 @@
       transition: none !important;
     }
 
-    .rail--reordering .rail__sortable .rail__item,
-    {
+    .rail--reordering .rail__sortable .rail__item {
       animation: none;
     }
   }
-
 
   /* ── CMS additions ── */
 

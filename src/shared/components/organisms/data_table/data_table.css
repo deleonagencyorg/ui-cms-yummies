@@ -517,4 +517,9 @@
     margin-bottom: 12px;
     color: var(--tone-error);
   }
+
+  /* Over the icons of the row actions, which sit at the right. */
+  .data-table__th--actions {
+    text-align: right;
+  }
 }
