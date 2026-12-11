@@ -1,12 +1,15 @@
 import { useState, useMemo } from 'react'
 import Layout from '@/components/Layout'
 import Pagination from '@/components/Pagination'
+import UserPermissionsModal from '@/components/UserPermissionsModal'
+import { useAuth } from '@/contexts/AuthContext'
+import { LockIcon } from '@/shared/components/atoms/icons'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { useProfiles } from '@/queries/profiles'
 import { useCreateProfile, useUpdateProfile, useDeleteProfile } from '@/mutations/profiles'
 import { useJobTitles } from '@/queries/job-titles'
-import type { ProfileResponse, CreateProfileRequest } from '@/actions/profiles'
+import type { ProfileResponse, CreateProfileRequest, UserResponse } from '@/actions/profiles'
 import {
   useReactTable,
   getCoreRowModel,
@@ -30,6 +33,8 @@ export default function Profiles() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [isEditModalOpen, setIsEditModalOpen] = useState(false)
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
+  const isRoot = !!useAuth().user?.isRoot
+  const [permissionsUser, setPermissionsUser] = useState<UserResponse | null>(null)
   const [selectedProfile, setSelectedProfile] = useState<ProfileResponse | null>(null)
   const [formData, setFormData] = useState<Partial<CreateProfileRequest>>({
     email: '',
@@ -134,6 +139,17 @@ export default function Profiles() {
         header: () => <span className="text-right block">{t("Actions")}</span>,
         cell: ({ row }) => (
           <div className="flex gap-2 justify-end">
+            {/* Root users can already do everything. */}
+            {isRoot && row.original.user && !row.original.user.isRoot && (
+              <button
+                onClick={() => setPermissionsUser(row.original.user!)}
+                className="text-muted-foreground hover:text-foreground"
+                title={t("Permissions")}
+                aria-label={t("Permissions")}
+              >
+                <LockIcon className="w-5 h-5" />
+              </button>
+            )}
             <button
               onClick={() => openEditModal(row.original)}
               className="text-primary hover:text-primary/80"
@@ -152,7 +168,7 @@ export default function Profiles() {
         ),
       }),
     ],
-    [t]
+    [t, isRoot]
   )
 
   const table = useReactTable({
@@ -846,6 +862,7 @@ export default function Profiles() {
       )}
 
       {/* Delete Modal */}
+      {permissionsUser && <UserPermissionsModal user={permissionsUser} onClose={() => setPermissionsUser(null)} />}
       {isDeleteModalOpen && selectedProfile && (
         <Modal
           title={t("Delete Profile")}

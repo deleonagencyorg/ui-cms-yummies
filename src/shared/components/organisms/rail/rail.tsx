@@ -25,7 +25,7 @@ export interface RailSection {
 }
 
 interface RailProps {
-  brand: { logo: string; name: string; tag?: string; to: string };
+  brand: { logo: ReactNode; name: string; tag?: string; to: string };
   sections: RailSection[];
   /** Path of the open page's item. */
   activePath?: string;
@@ -188,11 +188,9 @@ export function Rail({
       aria-label={t('layout.mainNavigation')}
     >
       <Link to={brand.to} className="rail__brand" onClick={onNavigate}>
-        <span className="rail__brand-mark">
-          <img src={brand.logo} alt="" className="rail__brand-logo" />
-        </span>
+        <span className="rail__brand-mark">{brand.logo}</span>
         <span className="rail__brand-name">
-          {brand.name}
+          <span className="rail__brand-text" title={brand.name}>{brand.name}</span>
           {brand.tag && <span className="rail__brand-tag">{brand.tag}</span>}
         </span>
       </Link>

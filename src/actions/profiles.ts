@@ -7,6 +7,7 @@ export interface UserResponse {
   id: number
   email: string
   name: string
+  isRoot?: boolean
   createdAt: string
   updatedAt: string
 }

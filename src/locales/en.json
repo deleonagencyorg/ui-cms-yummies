@@ -95,8 +95,7 @@
   "menu": {
     "settings": "Settings",
     "profile": "Profile",
-    "logout": "Logout",
-    "language": "Language"
+    "logout": "Logout"
   },
   "lang": {
     "english": "English",

@@ -1,22 +1,27 @@
 import { useEffect } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import lion from '@/assets/deleon-lion.webp';
+import { preferencesActions } from '@/actions/preferences';
+import BrandLogo from '@/components/BrandLogo';
+import { PERMISSIONS } from '@/constants/permissions';
 import { useAuth } from '@/contexts/AuthContext';
+import { useBranding } from '@/contexts/BrandingContext';
 import { useSite } from '@/contexts/SiteContext';
-import { useTheme } from '@/contexts/ThemeContext';
+import { usePermission } from '@/queries/permissions';
 import { useSites } from '@/queries/sites';
 import { Button } from '@/shared/components/atoms/button';
-import { LanguagesIcon, LogoutIcon, MoonIcon, ProfileIcon, SettingsIcon, SitesIcon, SunIcon } from '@/shared/components/atoms/icons';
+import { LogoutIcon, ProfileIcon, SettingsIcon, SitesIcon } from '@/shared/components/atoms/icons';
 import { NativeSelect } from '@/shared/components/atoms/native_select';
+import { PageLoader } from '@/shared/components/atoms/spinner';
 import { Tooltip } from '@/shared/components/atoms/tooltip';
 import { DropdownDivider, DropdownItem } from '@/shared/components/molecules/dropdown';
 import { ErrorBoundary } from '@/shared/components/organisms/error_boundary';
 import { Rail } from '@/shared/components/organisms/rail';
 import { AppLayout } from '@/shared/components/templates/app_layout';
-import { PreferencesUserContext, useUserPreference } from '@/shared/hooks';
+import { usePreferencesSync, useUserPreference } from '@/shared/hooks';
 import { isStringArray } from '@/shared/utils/ordering';
 import { navigation } from './navigation';
+import { useDisplayPreferencesSync } from './use_display_preferences';
 
 const NO_ORDER: string[] = [];
 const isBoolean = (value: unknown): value is boolean => typeof value === 'boolean';
@@ -24,19 +29,18 @@ const isBoolean = (value: unknown): value is boolean => typeof value === 'boolea
 /** The frame around every page: navigation, site picker, user menu. */
 export function AppShell() {
   const { user } = useAuth();
-  return (
-    <PreferencesUserContext value={String(user?.id ?? 'anonymous')}>
-      <Shell />
-    </PreferencesUserContext>
-  );
+  const { ready, synced } = usePreferencesSync(user ? String(user.id) : undefined, preferencesActions);
+  useDisplayPreferencesSync(synced);
+  return ready ? <Shell /> : <PageLoader />;
 }
 
 function Shell() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
-  const { theme, toggleTheme } = useTheme();
+  const { name, logo, tag } = useBranding();
+  const { allowed: canManageBranding } = usePermission(PERMISSIONS.MANAGE_BRANDING);
   const { selectedSiteId, setSelectedSiteId } = useSite();
   const { data: sitesData } = useSites({ page: 1, pageSize: 100 });
   const [collapsed, setCollapsed] = useUserPreference('nav.collapsed', false, isBoolean);
@@ -56,22 +60,11 @@ function Shell() {
   const activePath = sections
     .flatMap((section) => section.items)
     .find(({ path }) => pathname === path || (path !== '/' && pathname.startsWith(`${path}/`)))?.path;
-  const isSpanish = i18n.language === 'es';
 
   return (
     <AppLayout
       sidebarCollapsed={collapsed}
       title={selectedSite?.name || t('nav.selectSite')}
-      actions={
-        <Button
-          variant="secondary"
-          iconOnly
-          iconLeft={theme === 'dark' ? <SunIcon /> : <MoonIcon />}
-          aria-label={t('Toggle theme')}
-          title={t('Toggle theme')}
-          onClick={toggleTheme}
-        />
-      }
       sidebar={({ close }) => {
         const narrow = collapsed && !close;
         const go = (path: string) => {
@@ -80,7 +73,7 @@ function Shell() {
         };
         return (
           <Rail
-            brand={{ logo: lion, name: 'De León', tag: 'CMS', to: '/' }}
+            brand={{ logo: <BrandLogo src={logo} />, name, tag, to: '/' }}
             sections={sections}
             activePath={activePath}
             user={{ name: user?.name ?? '', detail: user?.email }}
@@ -114,11 +107,10 @@ function Shell() {
             }
             menu={
               <>
-                <DropdownItem icon={<SettingsIcon />} onClick={() => go('/settings')}>{t('menu.settings')}</DropdownItem>
                 <DropdownItem icon={<ProfileIcon />} onClick={() => go('/profile')}>{t('menu.profile')}</DropdownItem>
-                <DropdownItem icon={<LanguagesIcon />} onClick={() => i18n.changeLanguage(isSpanish ? 'en' : 'es')}>
-                  {t('menu.language')}: {isSpanish ? t('lang.spanish') : t('lang.english')}
-                </DropdownItem>
+                {canManageBranding && (
+                  <DropdownItem icon={<SettingsIcon />} onClick={() => go('/settings')}>{t('menu.settings')}</DropdownItem>
+                )}
                 <DropdownItem
                   icon={<LogoutIcon />}
                   danger

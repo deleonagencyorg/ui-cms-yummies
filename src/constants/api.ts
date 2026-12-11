@@ -9,6 +9,10 @@ export const API_ENDPOINTS = {
     ME: '/auth/me',
     CHANGE_PASSWORD: '/auth/change-password',
   },
+  PREFERENCES: {
+    BASE: '/users/me/preferences',
+    BY_KEY: (key: string) => `/users/me/preferences/${key}`,
+  },
   ROOT: {
     CREATE_USER: '/root/create-user',
   },
@@ -53,6 +57,7 @@ export const API_ENDPOINTS = {
     DEPLOY: (siteId: string, envId: string) => `/sites/${siteId}/environments/${envId}/deploy`,
   },
   VERCEL_SETTINGS: '/vercel-settings',
+  BRANDING: '/branding',
   SITE_DEPLOYMENTS: {
     BASE: (siteId: string) => `/sites/${siteId}/deployments`,
   },
