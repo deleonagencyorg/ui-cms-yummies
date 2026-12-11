@@ -1,16 +1,19 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
+import { PERMISSIONS } from '@/constants/permissions'
+import { usePermission } from '@/queries/permissions'
 import Layout from '@/components/Layout'
 
 export default function Home() {
   const { t } = useTranslation()
   const { user } = useAuth()
+  const { allowed: canManageBranding } = usePermission(PERMISSIONS.MANAGE_BRANDING)
 
   const cards = [
     { to: '/dashboard', title: t('Dashboard'), text: t('Open the sections for the selected site') },
-    { to: '/profile', title: t('Profile'), text: t('Manage your account settings') },
-    { to: '/settings', title: t('Settings'), text: t('Customize your experience') },
+    { to: '/profile', title: t('Profile'), text: t('Your account, language and theme') },
+    ...(canManageBranding ? [{ to: '/settings', title: t('Settings'), text: t('Change the CMS name and logo') }] : []),
   ]
 
   return (
@@ -40,7 +43,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
+          <div className={`grid grid-cols-1 ${canManageBranding ? 'md:grid-cols-3' : 'md:grid-cols-2'} gap-6 mt-12`}>
             {cards.map((card) => (
               <Link
                 key={card.to}

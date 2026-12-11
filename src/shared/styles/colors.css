@@ -61,7 +61,8 @@
   --color-info-400: #5AA9E8;
 }
 
-:root {
+:root,
+[data-theme='dark'] {
   color-scheme: dark;
 
   /* ── Surface & Background (dark theme) ── */

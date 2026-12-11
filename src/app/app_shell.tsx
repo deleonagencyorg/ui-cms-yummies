@@ -1,10 +1,13 @@
 import { useEffect } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import lion from '@/assets/deleon-lion.webp';
 import { preferencesActions } from '@/actions/preferences';
+import BrandLogo from '@/components/BrandLogo';
+import { PERMISSIONS } from '@/constants/permissions';
 import { useAuth } from '@/contexts/AuthContext';
+import { useBranding } from '@/contexts/BrandingContext';
 import { useSite } from '@/contexts/SiteContext';
+import { usePermission } from '@/queries/permissions';
 import { useSites } from '@/queries/sites';
 import { Button } from '@/shared/components/atoms/button';
 import { LogoutIcon, ProfileIcon, SettingsIcon, SitesIcon } from '@/shared/components/atoms/icons';
@@ -36,6 +39,8 @@ function Shell() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const { name, logo, tag } = useBranding();
+  const { allowed: canManageBranding } = usePermission(PERMISSIONS.MANAGE_BRANDING);
   const { selectedSiteId, setSelectedSiteId } = useSite();
   const { data: sitesData } = useSites({ page: 1, pageSize: 100 });
   const [collapsed, setCollapsed] = useUserPreference('nav.collapsed', false, isBoolean);
@@ -68,7 +73,7 @@ function Shell() {
         };
         return (
           <Rail
-            brand={{ logo: lion, name: 'De León', tag: 'CMS', to: '/' }}
+            brand={{ logo: <BrandLogo src={logo} />, name, tag, to: '/' }}
             sections={sections}
             activePath={activePath}
             user={{ name: user?.name ?? '', detail: user?.email }}
@@ -102,8 +107,10 @@ function Shell() {
             }
             menu={
               <>
-                <DropdownItem icon={<SettingsIcon />} onClick={() => go('/settings')}>{t('menu.settings')}</DropdownItem>
                 <DropdownItem icon={<ProfileIcon />} onClick={() => go('/profile')}>{t('menu.profile')}</DropdownItem>
+                {canManageBranding && (
+                  <DropdownItem icon={<SettingsIcon />} onClick={() => go('/settings')}>{t('menu.settings')}</DropdownItem>
+                )}
                 <DropdownItem
                   icon={<LogoutIcon />}
                   danger
