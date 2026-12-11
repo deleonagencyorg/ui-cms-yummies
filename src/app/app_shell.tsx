@@ -5,10 +5,9 @@ import lion from '@/assets/deleon-lion.webp';
 import { preferencesActions } from '@/actions/preferences';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSite } from '@/contexts/SiteContext';
-import { useTheme } from '@/contexts/ThemeContext';
 import { useSites } from '@/queries/sites';
 import { Button } from '@/shared/components/atoms/button';
-import { LanguagesIcon, LogoutIcon, MoonIcon, ProfileIcon, SettingsIcon, SitesIcon, SunIcon } from '@/shared/components/atoms/icons';
+import { LogoutIcon, ProfileIcon, SettingsIcon, SitesIcon } from '@/shared/components/atoms/icons';
 import { NativeSelect } from '@/shared/components/atoms/native_select';
 import { PageLoader } from '@/shared/components/atoms/spinner';
 import { Tooltip } from '@/shared/components/atoms/tooltip';
@@ -33,11 +32,10 @@ export function AppShell() {
 }
 
 function Shell() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
-  const { theme, toggleTheme } = useTheme();
   const { selectedSiteId, setSelectedSiteId } = useSite();
   const { data: sitesData } = useSites({ page: 1, pageSize: 100 });
   const [collapsed, setCollapsed] = useUserPreference('nav.collapsed', false, isBoolean);
@@ -57,22 +55,11 @@ function Shell() {
   const activePath = sections
     .flatMap((section) => section.items)
     .find(({ path }) => pathname === path || (path !== '/' && pathname.startsWith(`${path}/`)))?.path;
-  const isSpanish = i18n.language === 'es';
 
   return (
     <AppLayout
       sidebarCollapsed={collapsed}
       title={selectedSite?.name || t('nav.selectSite')}
-      actions={
-        <Button
-          variant="secondary"
-          iconOnly
-          iconLeft={theme === 'dark' ? <SunIcon /> : <MoonIcon />}
-          aria-label={t('Toggle theme')}
-          title={t('Toggle theme')}
-          onClick={toggleTheme}
-        />
-      }
       sidebar={({ close }) => {
         const narrow = collapsed && !close;
         const go = (path: string) => {
@@ -117,9 +104,6 @@ function Shell() {
               <>
                 <DropdownItem icon={<SettingsIcon />} onClick={() => go('/settings')}>{t('menu.settings')}</DropdownItem>
                 <DropdownItem icon={<ProfileIcon />} onClick={() => go('/profile')}>{t('menu.profile')}</DropdownItem>
-                <DropdownItem icon={<LanguagesIcon />} onClick={() => i18n.changeLanguage(isSpanish ? 'en' : 'es')}>
-                  {t('menu.language')}: {isSpanish ? t('lang.spanish') : t('lang.english')}
-                </DropdownItem>
                 <DropdownItem
                   icon={<LogoutIcon />}
                   danger

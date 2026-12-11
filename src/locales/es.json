@@ -95,8 +95,7 @@
   "menu": {
     "settings": "Configuración",
     "profile": "Perfil",
-    "logout": "Cerrar sesión",
-    "language": "Idioma"
+    "logout": "Cerrar sesión"
   },
   "lang": {
     "english": "Inglés",
@@ -1915,5 +1914,8 @@
     "unsaved": "Tiene cambios sin guardar",
     "save": "Guardar cambios",
     "reset": "Descartar"
-  }
+  },
+  "Your account and how the CMS looks for you": "Tu cuenta y cómo ves el CMS",
+  "Preferences": "Preferencias",
+  "Saved to your account, so they follow you to any device.": "Se guardan en tu cuenta, así que te siguen a cualquier dispositivo."
 }
