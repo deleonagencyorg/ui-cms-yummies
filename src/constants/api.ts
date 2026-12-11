@@ -9,6 +9,10 @@ export const API_ENDPOINTS = {
     ME: '/auth/me',
     CHANGE_PASSWORD: '/auth/change-password',
   },
+  PREFERENCES: {
+    BASE: '/users/me/preferences',
+    BY_KEY: (key: string) => `/users/me/preferences/${key}`,
+  },
   ROOT: {
     CREATE_USER: '/root/create-user',
   },

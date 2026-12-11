@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import lion from '@/assets/deleon-lion.webp';
+import { preferencesActions } from '@/actions/preferences';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSite } from '@/contexts/SiteContext';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -9,14 +10,16 @@ import { useSites } from '@/queries/sites';
 import { Button } from '@/shared/components/atoms/button';
 import { LanguagesIcon, LogoutIcon, MoonIcon, ProfileIcon, SettingsIcon, SitesIcon, SunIcon } from '@/shared/components/atoms/icons';
 import { NativeSelect } from '@/shared/components/atoms/native_select';
+import { PageLoader } from '@/shared/components/atoms/spinner';
 import { Tooltip } from '@/shared/components/atoms/tooltip';
 import { DropdownDivider, DropdownItem } from '@/shared/components/molecules/dropdown';
 import { ErrorBoundary } from '@/shared/components/organisms/error_boundary';
 import { Rail } from '@/shared/components/organisms/rail';
 import { AppLayout } from '@/shared/components/templates/app_layout';
-import { PreferencesUserContext, useUserPreference } from '@/shared/hooks';
+import { usePreferencesSync, useUserPreference } from '@/shared/hooks';
 import { isStringArray } from '@/shared/utils/ordering';
 import { navigation } from './navigation';
+import { useDisplayPreferencesSync } from './use_display_preferences';
 
 const NO_ORDER: string[] = [];
 const isBoolean = (value: unknown): value is boolean => typeof value === 'boolean';
@@ -24,11 +27,9 @@ const isBoolean = (value: unknown): value is boolean => typeof value === 'boolea
 /** The frame around every page: navigation, site picker, user menu. */
 export function AppShell() {
   const { user } = useAuth();
-  return (
-    <PreferencesUserContext value={String(user?.id ?? 'anonymous')}>
-      <Shell />
-    </PreferencesUserContext>
-  );
+  const { ready, synced } = usePreferencesSync(user ? String(user.id) : undefined, preferencesActions);
+  useDisplayPreferencesSync(synced);
+  return ready ? <Shell /> : <PageLoader />;
 }
 
 function Shell() {
