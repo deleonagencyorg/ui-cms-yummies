@@ -776,5 +776,150 @@
   "No more items to add": "No more items to add",
   "Add existing item": "Add existing item",
   "Choose products that already exist. The product is edited in Products.": "Choose products that already exist. The product is edited in Products.",
-  "Choose brands that already exist. The brand is edited in Brands.": "Choose brands that already exist. The brand is edited in Brands."
+  "Choose brands that already exist. The brand is edited in Brands.": "Choose brands that already exist. The brand is edited in Brands.",
+  "button": {
+    "loading": "Loading"
+  },
+  "passwordInput": {
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
+  },
+  "search": {
+    "placeholder": "Search...",
+    "ariaLabel": "Search",
+    "clear": "Clear search"
+  },
+  "spinner": {
+    "loading": "Loading",
+    "pageLoading": "Page loading"
+  },
+  "select": {
+    "searchPlaceholder": "Search…",
+    "searchOptions": "Search options",
+    "searchByName": "Search by name…",
+    "loading": "Loading…",
+    "loadingMore": "Loading more…",
+    "noResults": "No results found",
+    "placeholder": "Select...",
+    "removeItem": "Remove {{label}}"
+  },
+  "tabs": {
+    "ariaLabel": "Tabs"
+  },
+  "breadcrumbs": {
+    "ariaLabel": "Breadcrumb"
+  },
+  "layout": {
+    "toggleNavMenu": "Toggle navigation menu",
+    "closeNavMenu": "Close navigation menu",
+    "mainNavigation": "Main navigation"
+  },
+  "errorBoundary": {
+    "title": "Something went wrong",
+    "tryAgain": "Try again"
+  },
+  "settingsPopover": {
+    "reset": "Reset"
+  },
+  "dataTable": {
+    "noData": "No data found",
+    "noMatches": "No rows match these filters.",
+    "refreshData": "Refresh data",
+    "ariaLabel": "Data table",
+    "previousPage": "Go to previous page",
+    "nextPage": "Go to next page",
+    "goToPage": "Go to page {{page}}",
+    "tablePagination": "Table pagination",
+    "rowsPerPage": "Rows per page",
+    "range": "{{from}}–{{to}} of {{total}}",
+    "results_one": "{{formatted}} result",
+    "results_other": "{{formatted}} results",
+    "search": "Search the table…",
+    "clearFilters": "Clear filters",
+    "removeFilter": "Remove filter {{name}}",
+    "clear": "Clear",
+    "done": "Done",
+    "all": "All",
+    "filter": "Filter",
+    "empty": "(Empty)",
+    "none": "none",
+    "valuesCount_one": "{{count}} value",
+    "valuesCount_other": "{{count}} values",
+    "selectAll": "(Select all)",
+    "searchValues": "Search values…",
+    "noValues": "No matching values.",
+    "value": "Filter value",
+    "secondValue": "Second value",
+    "valuePlaceholder": "Type a value…",
+    "andPlaceholder": "and…",
+    "rowActions": "Actions",
+    "configureColumns": "Configure columns",
+    "columns": "Columns",
+    "columnsHint": "Drag to reorder · switch on to show",
+    "moveColumn": "Move {{name}}",
+    "showColumn": "Show {{name}}",
+    "sort": {
+      "text": {
+        "asc": "Sort A to Z",
+        "desc": "Sort Z to A"
+      },
+      "number": {
+        "asc": "Sort smallest to largest",
+        "desc": "Sort largest to smallest"
+      },
+      "date": {
+        "asc": "Sort oldest to newest",
+        "desc": "Sort newest to oldest"
+      }
+    },
+    "condition": {
+      "text": "Text filter",
+      "number": "Number filter",
+      "date": "Date filter"
+    },
+    "operators": {
+      "contains": "Contains",
+      "notContains": "Does not contain",
+      "equals": "Equals",
+      "startsWith": "Starts with",
+      "endsWith": "Ends with",
+      "eq": "Equals",
+      "gt": "Greater than",
+      "gte": "Greater than or equal to",
+      "lt": "Less than",
+      "lte": "Less than or equal to",
+      "between": "Between"
+    },
+    "loadError": "The data could not be loaded.",
+    "retry": "Try again"
+  },
+  "confirmModal": {
+    "cancel": "Cancel",
+    "delete": "Delete"
+  },
+  "formField": {
+    "required": "required"
+  },
+  "skeleton": {
+    "loading": "Loading"
+  },
+  "rail": {
+    "searchPlaceholder": "Search module…",
+    "clearSearch": "Clear search",
+    "noResults": "No modules match your search.",
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar",
+    "reorder": "Reorder menu",
+    "resetOrder": "Restore menu order",
+    "done": "Done",
+    "userMenu": "User menu"
+  },
+  "modal": {
+    "close": "Close"
+  },
+  "saveBar": {
+    "unsaved": "You have unsaved changes",
+    "save": "Save changes",
+    "reset": "Discard"
+  }
 }

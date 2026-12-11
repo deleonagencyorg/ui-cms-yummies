@@ -561,7 +561,7 @@
   "Please select a file": "Selecciona un archivo",
   "Enter a valid URL.": "Escribe una URL válida.",
   "File uploaded successfully!": "¡Archivo subido correctamente!",
-  "Failed to upload file.": "No se pudo subir el archivo.",
+  "Failed to upload file.": "No se pudo subir el archivo",
   "Please enter a folder name": "Escribe un nombre para la carpeta",
   "Media Library": "Biblioteca multimedia",
   "Manage your files and media": "Administra tus archivos y multimedia",
@@ -1492,7 +1492,6 @@
   "Failed to delete media": "No se pudo eliminar el archivo",
   "Media moved successfully!": "Archivo movido",
   "Failed to move media": "No se pudo mover el archivo",
-  "Failed to upload file.": "No se pudo subir el archivo",
   "Folder created successfully!": "Carpeta creada",
   "Failed to create folder": "No se pudo crear la carpeta",
   "Folder renamed successfully!": "Carpeta renombrada",
@@ -1769,5 +1768,152 @@
   "Vercel could not be reached to check the token. Try again.": "No se pudo contactar a Vercel para verificar el token. Inténtalo de nuevo.",
   "Failed to save the Vercel connection": "No se pudo guardar la conexión con Vercel",
   "Failed to remove the Vercel connection": "No se pudo quitar la conexión con Vercel",
-  "Save": "Guardar"
+  "Save": "Guardar",
+  "button": {
+    "loading": "Cargando"
+  },
+  "passwordInput": {
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña"
+  },
+  "search": {
+    "placeholder": "Buscar…",
+    "ariaLabel": "Buscar",
+    "clear": "Limpiar búsqueda"
+  },
+  "spinner": {
+    "loading": "Cargando",
+    "pageLoading": "Cargando página"
+  },
+  "select": {
+    "searchPlaceholder": "Buscar…",
+    "searchOptions": "Buscar opciones",
+    "searchByName": "Buscar por nombre…",
+    "loading": "Cargando…",
+    "loadingMore": "Cargando más…",
+    "noResults": "No se encontraron resultados",
+    "placeholder": "Seleccionar…",
+    "removeItem": "Quitar {{label}}"
+  },
+  "tabs": {
+    "ariaLabel": "Pestañas"
+  },
+  "breadcrumbs": {
+    "ariaLabel": "Ruta de navegación"
+  },
+  "layout": {
+    "toggleNavMenu": "Mostrar u ocultar el menú de navegación",
+    "closeNavMenu": "Cerrar menú de navegación",
+    "mainNavigation": "Navegación principal"
+  },
+  "errorBoundary": {
+    "title": "Algo salió mal",
+    "tryAgain": "Intentar de nuevo"
+  },
+  "settingsPopover": {
+    "reset": "Restablecer"
+  },
+  "dataTable": {
+    "noData": "No se encontraron datos",
+    "noMatches": "Ninguna fila coincide con estos filtros.",
+    "refreshData": "Actualizar datos",
+    "ariaLabel": "Tabla de datos",
+    "previousPage": "Ir a la página anterior",
+    "nextPage": "Ir a la página siguiente",
+    "goToPage": "Ir a la página {{page}}",
+    "tablePagination": "Paginación de tabla",
+    "rowsPerPage": "Filas por página",
+    "range": "{{from}}–{{to}} de {{total}}",
+    "results_one": "{{formatted}} resultado",
+    "results_many": "{{formatted}} resultados",
+    "results_other": "{{formatted}} resultados",
+    "search": "Buscar en la tabla…",
+    "clearFilters": "Quitar filtros",
+    "removeFilter": "Quitar filtro {{name}}",
+    "clear": "Limpiar",
+    "done": "Listo",
+    "all": "Todos",
+    "filter": "Filtrar",
+    "empty": "(Vacío)",
+    "none": "ninguno",
+    "valuesCount_one": "{{count}} valor",
+    "valuesCount_many": "{{count}} valores",
+    "valuesCount_other": "{{count}} valores",
+    "selectAll": "(Seleccionar todo)",
+    "searchValues": "Buscar valores…",
+    "noValues": "No hay valores que coincidan.",
+    "value": "Valor del filtro",
+    "secondValue": "Segundo valor",
+    "valuePlaceholder": "Escriba un valor…",
+    "andPlaceholder": "y…",
+    "rowActions": "Acciones",
+    "configureColumns": "Configurar columnas",
+    "columns": "Columnas",
+    "columnsHint": "Arrastre para reordenar · active para mostrar",
+    "moveColumn": "Mover {{name}}",
+    "showColumn": "Mostrar {{name}}",
+    "sort": {
+      "text": {
+        "asc": "Ordenar de A a Z",
+        "desc": "Ordenar de Z a A"
+      },
+      "number": {
+        "asc": "Ordenar de menor a mayor",
+        "desc": "Ordenar de mayor a menor"
+      },
+      "date": {
+        "asc": "Ordenar de más antiguo a más reciente",
+        "desc": "Ordenar de más reciente a más antiguo"
+      }
+    },
+    "condition": {
+      "text": "Filtro de texto",
+      "number": "Filtro numérico",
+      "date": "Filtro de fecha"
+    },
+    "operators": {
+      "contains": "Contiene",
+      "notContains": "No contiene",
+      "equals": "Es igual a",
+      "startsWith": "Empieza con",
+      "endsWith": "Termina con",
+      "eq": "Es igual a",
+      "gt": "Mayor que",
+      "gte": "Mayor o igual que",
+      "lt": "Menor que",
+      "lte": "Menor o igual que",
+      "between": "Entre"
+    },
+    "loadError": "No se pudieron cargar los datos.",
+    "retry": "Intentar de nuevo"
+  },
+  "confirmModal": {
+    "cancel": "Cancelar",
+    "delete": "Eliminar"
+  },
+  "formField": {
+    "required": "obligatorio"
+  },
+  "skeleton": {
+    "loading": "Cargando"
+  },
+  "rail": {
+    "searchPlaceholder": "Buscar módulo…",
+    "clearSearch": "Limpiar búsqueda",
+    "noResults": "Ningún módulo coincide con su búsqueda.",
+    "collapse": "Contraer barra lateral",
+    "expand": "Expandir barra lateral",
+    "reorder": "Reordenar menú",
+    "resetOrder": "Restablecer orden del menú",
+    "done": "Listo",
+    "userMenu": "Menú de usuario"
+  },
+  "modal": {
+    "close": "Cerrar"
+  },
+  "saveBar": {
+    "unsaved": "Tiene cambios sin guardar",
+    "save": "Guardar cambios",
+    "reset": "Descartar"
+  }
 }

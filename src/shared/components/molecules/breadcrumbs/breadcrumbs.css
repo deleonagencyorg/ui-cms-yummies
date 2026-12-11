@@ -1,0 +1,110 @@
+@layer components {
+  /* ============================================
+     breadcrumbs — shared component
+     ============================================ */
+
+  /* ── Container ── */
+  .breadcrumbs {
+    width: 100%;
+  }
+
+  /* ── List ── */
+  .breadcrumbs__list {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* ── Item ── */
+  .breadcrumbs__item {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  /* ── Link ── */
+  .breadcrumbs__link {
+    font-size: 0.78125rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: color 0.2s ease;
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .breadcrumbs__link:hover {
+    color: var(--text-primary);
+  }
+
+  .breadcrumbs__link:focus-visible {
+    outline: 2px solid var(--interactive-focus);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* ── Button (for onClick-only items) ── */
+  .breadcrumbs__button {
+    font-family: inherit;
+    font-size: 0.78125rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    transition: color 0.2s ease;
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .breadcrumbs__button:hover {
+    color: var(--text-primary);
+  }
+
+  .breadcrumbs__button:focus-visible {
+    outline: 2px solid var(--interactive-focus);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* ── Active / current page text ── */
+  .breadcrumbs__text {
+    font-size: 0.78125rem;
+    font-weight: 600;
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .breadcrumbs__text--active {
+    color: var(--text-primary);
+  }
+
+  /* ── Separator ── */
+  .breadcrumbs__separator {
+    display: inline-flex;
+    align-items: center;
+    margin: 0 0.5rem;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    user-select: none;
+  }
+
+  /* ── Reduced motion ── */
+  @media (prefers-reduced-motion: reduce) {
+    .breadcrumbs__link,
+    .breadcrumbs__button {
+      transition: none;
+    }
+  }
+}

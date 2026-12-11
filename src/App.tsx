@@ -1,7 +1,10 @@
+import { lazy, Suspense } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import ProtectedRoute from '@/components/ProtectedRoute'
 import RequireSite from '@/components/RequireSite'
+import { AppShell } from '@/app/app_shell'
+import { PageLoader } from '@/shared/components/atoms/spinner'
 
 // Public pages
 import Home from '@/pages/Home'
@@ -44,35 +47,21 @@ import Promotions from './pages/Promotions'
 import ProductCategories from './pages/ProductCategories'
 import Gallery from './pages/Gallery'
 
+// Every shared component and state on one page. Not in production builds.
+const UiPreview = import.meta.env.DEV ? lazy(() => import('@/dev/ui_preview')) : null
+
 function App() {
   const { isAuthenticated, loading } = useAuth()
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-100">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading...</p>
-        </div>
-      </div>
-    )
+    return <PageLoader />
   }
 
   return (
     <Routes>
+      {UiPreview && <Route path="/__ui" element={<Suspense><UiPreview /></Suspense>} />}
+
       {/* Public routes */}
-      <Route
-        path="/"
-        element={
-          isAuthenticated ? (
-            <ProtectedRoute>
-              <Home />
-            </ProtectedRoute>
-          ) : (
-            <Navigate to="/login" replace />
-          )
-        }
-      />
       <Route
         path="/login"
         element={isAuthenticated ? <Navigate to="/" replace /> : <Login />}
@@ -95,274 +84,52 @@ function App() {
           </ProtectedRoute>
         }
       />
+      {/* Pages inside the app frame, which stays mounted between them */}
       <Route
-        path="/dashboard"
         element={
           <ProtectedRoute>
-            <Dashboard />
+            <AppShell />
           </ProtectedRoute>
         }
-      />
-      <Route
-        path="/languages"
-        element={
-          <ProtectedRoute>
-            <Languages />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/profile"
-        element={
-          <ProtectedRoute>
-            <Profile />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/settings"
-        element={
-          <ProtectedRoute>
-            <Settings />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/departments"
-        element={
-          <ProtectedRoute>
-            <Departments />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/profiles"
-        element={
-          <ProtectedRoute>
-            <Profiles />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/job-titles"
-        element={
-          <ProtectedRoute>
-            <JobTitles />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/brands"
-        element={
-          <ProtectedRoute>
-            <Brands />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/products"
-        element={
-          <ProtectedRoute>
-            <RequireSite modules={['products']}><Products /></RequireSite>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/recipes"
-        element={
-          <ProtectedRoute>
-            <RequireSite modules={['recipes']}><Recipes /></RequireSite>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/top-messages"
-        element={
-          <ProtectedRoute>
-            <RequireSite modules={['top_messages']}><TopMessages /></RequireSite>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/multimedia"
-        element={
-          <ProtectedRoute>
-            <RequireSite><Multimedia /></RequireSite>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/multimedia/folder/:folderId"
-        element={
-          <ProtectedRoute>
-            <RequireSite><Multimedia /></RequireSite>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/sites"
-        element={
-          <ProtectedRoute>
-            <Sites />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/deployments"
-        element={
-          <ProtectedRoute>
-            <RequireSite><Deployments /></RequireSite>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/pages"
-        element={
-          <ProtectedRoute>
-            <RequireSite modules={['pages']}><Pages /></RequireSite>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/news"
-        element={
-          <ProtectedRoute>
-            <RequireSite modules={['news']}><News /></RequireSite>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/health"
-        element={
-          <ProtectedRoute>
-            <RequireSite modules={['health']}><Health /></RequireSite>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/descubrenos"
-        element={
-          <ProtectedRoute>
-            <RequireSite modules={['descubrenos']}><Descubrenos /></RequireSite>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/contact"
-        element={
-          <ProtectedRoute>
-            <RequireSite modules={['contact']}><Contact /></RequireSite>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/footer"
-        element={
-          <ProtectedRoute>
-            <RequireSite modules={['footer']}><Footer /></RequireSite>
-          </ProtectedRoute>
-        }
-      />
+      >
+        <Route path="/" element={<Home />} />
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/languages" element={<Languages />} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/settings" element={<Settings />} />
+        <Route path="/departments" element={<Departments />} />
+        <Route path="/profiles" element={<Profiles />} />
+        <Route path="/job-titles" element={<JobTitles />} />
+        <Route path="/brands" element={<Brands />} />
+        <Route path="/products" element={<RequireSite modules={['products']}><Products /></RequireSite>} />
+        <Route path="/recipes" element={<RequireSite modules={['recipes']}><Recipes /></RequireSite>} />
+        <Route path="/top-messages" element={<RequireSite modules={['top_messages']}><TopMessages /></RequireSite>} />
+        <Route path="/multimedia" element={<RequireSite><Multimedia /></RequireSite>} />
+        <Route path="/multimedia/folder/:folderId" element={<RequireSite><Multimedia /></RequireSite>} />
+        <Route path="/sites" element={<Sites />} />
+        <Route path="/deployments" element={<RequireSite><Deployments /></RequireSite>} />
+        <Route path="/pages" element={<RequireSite modules={['pages']}><Pages /></RequireSite>} />
+        <Route path="/news" element={<RequireSite modules={['news']}><News /></RequireSite>} />
+        <Route path="/health" element={<RequireSite modules={['health']}><Health /></RequireSite>} />
+        <Route path="/descubrenos" element={<RequireSite modules={['descubrenos']}><Descubrenos /></RequireSite>} />
+        <Route path="/contact" element={<RequireSite modules={['contact']}><Contact /></RequireSite>} />
+        <Route path="/footer" element={<RequireSite modules={['footer']}><Footer /></RequireSite>} />
+        <Route path="/api-tokens" element={<ApiTokens />} />
+        <Route path="/navigation" element={<RequireSite modules={['navigation']}><Navigation /></RequireSite>} />
+        <Route path="/social-media" element={<RequireSite modules={['social_media']}><SocialMedia /></RequireSite>} />
+        <Route path="/modals" element={<RequireSite modules={['modals']}><Modals /></RequireSite>} />
+        <Route path="/home-content" element={<RequireSite modules={['home']}><HomeContent /></RequireSite>} />
+        <Route path="/about-us" element={<RequireSite modules={['about_us']}><AboutUs /></RequireSite>} />
+        <Route path="/messages" element={<RequireSite modules={['messages']}><Messages /></RequireSite>} />
+        <Route path="/not-found-page" element={<RequireSite modules={['not_found']}><NotFoundTexts /></RequireSite>} />
+        <Route path="/franchises" element={<RequireSite modules={['franchises']}><Franchises /></RequireSite>} />
+        <Route path="/promotions" element={<RequireSite modules={['promotions']}><Promotions /></RequireSite>} />
+        <Route path="/product-categories" element={<RequireSite modules={['product_categories']}><ProductCategories /></RequireSite>} />
+        <Route path="/gallery" element={<RequireSite modules={['gallery']}><Gallery /></RequireSite>} />
+      </Route>
 
-      <Route
-        path="/api-tokens"
-        element={
-          <ProtectedRoute>
-            <ApiTokens />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/navigation"
-        element={
-          <ProtectedRoute>
-            <RequireSite modules={['navigation']}><Navigation /></RequireSite>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/social-media"
-        element={
-          <ProtectedRoute>
-            <RequireSite modules={['social_media']}><SocialMedia /></RequireSite>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/modals"
-        element={
-          <ProtectedRoute>
-            <RequireSite modules={['modals']}><Modals /></RequireSite>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/home-content"
-        element={
-          <ProtectedRoute>
-            <RequireSite modules={['home']}><HomeContent /></RequireSite>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/about-us"
-        element={
-          <ProtectedRoute>
-            <RequireSite modules={['about_us']}><AboutUs /></RequireSite>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/messages"
-        element={
-          <ProtectedRoute>
-            <RequireSite modules={['messages']}><Messages /></RequireSite>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/not-found-page"
-        element={
-          <ProtectedRoute>
-            <RequireSite modules={['not_found']}><NotFoundTexts /></RequireSite>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/franchises"
-        element={
-          <ProtectedRoute>
-            <RequireSite modules={['franchises']}><Franchises /></RequireSite>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/promotions"
-        element={
-          <ProtectedRoute>
-            <RequireSite modules={['promotions']}><Promotions /></RequireSite>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/product-categories"
-        element={
-          <ProtectedRoute>
-            <RequireSite modules={['product_categories']}><ProductCategories /></RequireSite>
-          </ProtectedRoute>
-        }
-      />
       <Route path="/site-settings" element={<Navigate to="/footer" replace />} />
       <Route path="/content-lists" element={<Navigate to="/" replace />} />
-      <Route
-        path="/gallery"
-        element={
-          <ProtectedRoute>
-            <RequireSite modules={['gallery']}><Gallery /></RequireSite>
-          </ProtectedRoute>
-        }
-      />
-
       {/* Catch all - redirect based on auth state */}
       <Route
         path="*"

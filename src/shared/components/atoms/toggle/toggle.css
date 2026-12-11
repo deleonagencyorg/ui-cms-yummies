@@ -1,0 +1,136 @@
+@layer components {
+  /* ============================================
+     toggle — shared component
+     ============================================ */
+
+  /* ── Base ── */
+  .toggle {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .toggle__input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* ── Track ── */
+  .toggle__track {
+    position: relative;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background: var(--border-strong);
+    border: 1px solid transparent;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .toggle--md .toggle__track {
+    width: 2.75rem;
+    height: 1.5rem;
+  }
+
+  .toggle--sm .toggle__track {
+    width: 2.25rem;
+    height: 1.25rem;
+  }
+
+  /* ── Thumb ── */
+  .toggle__thumb {
+    position: absolute;
+    top: 50%;
+    border-radius: 50%;
+    background: var(--color-white);
+    box-shadow: var(--shadow-xs);
+    transition: transform 0.2s ease, background-color 0.2s ease;
+    transform: translate(3px, -50%);
+  }
+
+  .toggle--md .toggle__thumb {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .toggle--sm .toggle__thumb {
+    width: 0.8rem;
+    height: 0.8rem;
+  }
+
+  /* ── Checked state ── */
+  .toggle--checked .toggle__track {
+    background: var(--interactive-default);
+    border-color: var(--interactive-default);
+  }
+
+  .toggle--checked .toggle__thumb {
+    background: var(--color-white);
+  }
+
+  .toggle--checked.toggle--md .toggle__thumb {
+    transform: translate(calc(2.75rem - 1rem - 5px), -50%);
+  }
+
+  .toggle--checked.toggle--sm .toggle__thumb {
+    transform: translate(calc(2.25rem - 0.8rem - 5px), -50%);
+  }
+
+  /* ── Focus ── */
+  .toggle__input:focus-visible + .toggle__track {
+    outline: 2px solid var(--interactive-focus);
+    outline-offset: 2px;
+  }
+
+  /* ── Hover ── */
+  .toggle:hover:not(.toggle--disabled) .toggle__track {
+    border-color: var(--border-strong);
+  }
+
+  .toggle--checked:hover:not(.toggle--disabled) .toggle__track {
+    background: var(--interactive-hover);
+    border-color: var(--interactive-hover);
+  }
+
+  /* ── Disabled ── */
+  .toggle--disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* ── Content ── */
+  .toggle__content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    padding-top: 0.125rem;
+  }
+
+  .toggle__label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    line-height: 1.4;
+  }
+
+  .toggle__description {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  /* ── Reduced motion ── */
+  @media (prefers-reduced-motion: reduce) {
+    .toggle__track,
+    .toggle__thumb {
+      transition: none;
+    }
+  }
+}

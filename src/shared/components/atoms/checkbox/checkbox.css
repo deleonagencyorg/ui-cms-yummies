@@ -1,0 +1,89 @@
+@layer components {
+  .checkbox {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 0.84375rem;
+    font-weight: 500;
+    line-height: 18px;
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+
+  .checkbox:has(input:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* The input stays in place, only invisible, so the browser can focus it and
+     show its "required" message next to it. */
+  .checkbox__control {
+    position: relative;
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+  }
+
+  .checkbox__control input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+
+  .checkbox__mark {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border: 1.7px solid var(--border-strong);
+    border-radius: 5px;
+    background: var(--surface-raised);
+    color: #fff;
+    pointer-events: none;
+    transition: background 0.15s var(--ease), border-color 0.15s var(--ease);
+  }
+
+  .checkbox__control input:focus-visible + .checkbox__mark {
+    box-shadow: var(--focus-ring);
+    border-color: var(--interactive-focus);
+  }
+
+  .checkbox__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .checkbox__description {
+    font-size: 0.78125rem;
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--text-muted);
+  }
+
+  .checkbox__mark svg {
+    width: 11px;
+    height: 11px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+  }
+
+  .checkbox__control input:checked + .checkbox__mark,
+  .checkbox__control input:indeterminate + .checkbox__mark {
+    background: var(--interactive-default);
+    border-color: var(--interactive-default);
+  }
+
+  .checkbox__control input:checked + .checkbox__mark svg,
+  .checkbox__control input:indeterminate + .checkbox__mark svg {
+    opacity: 1;
+  }
+}

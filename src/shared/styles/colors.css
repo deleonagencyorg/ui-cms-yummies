@@ -1,0 +1,194 @@
+/* ============================================
+   De León Agencia — Design System Color Palette
+   ============================================
+   Extracted from brand logo gradient:
+   Navy → Royal Blue → Blue → Cyan → Aqua
+   ============================================ */
+
+/* Color ramps. They live in @theme only, so Tailwind generates utilities for
+   them (bg-primary-500) and the variables are always present. */
+@theme static {
+  --font-sans: Manrope, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --color-navy-900: #0F1D45;
+  --color-navy-800: #162557;
+  --color-navy-700: #1B3270;
+  --color-primary-900: #103F63;
+  --color-primary-800: #144F7D;
+  --color-primary-700: #175D94;
+  --color-primary-600: #1A6CAB;
+  --color-primary-500: #1F7FC4;
+  --color-primary-400: #5AA9E8;
+  --color-primary-300: #8FC6EF;
+  --color-primary-200: #BFDFF5;
+  --color-primary-100: #DCEEFA;
+  --color-primary-50: #EFF7FD;
+  --color-accent-900: #083344;
+  --color-accent-800: #0E5165;
+  --color-accent-700: #0E7490;
+  --color-accent-600: #0891B2;
+  --color-accent-500: #06B6D4;
+  --color-accent-400: #22D3EE;
+  --color-accent-300: #67E8F9;
+  --color-accent-200: #A5F3FC;
+  --color-accent-100: #CFFAFE;
+  --color-accent-50: #ECFEFF;
+  --color-black: #000000;
+  --color-neutral-950: #0A0A0A;
+  --color-neutral-900: #111111;
+  --color-neutral-850: #1A1A1A;
+  --color-neutral-800: #262626;
+  --color-neutral-700: #3A3A3A;
+  --color-neutral-600: #525252;
+  --color-neutral-500: #6B7280;
+  --color-neutral-400: #9CA3AF;
+  --color-neutral-300: #C4C9D2;
+  --color-neutral-200: #E5E7EB;
+  --color-neutral-100: #F3F4F6;
+  --color-neutral-50: #F9FAFB;
+  --color-white: #FFFFFF;
+  --color-success-600: #059669;
+  --color-success-500: #10B981;
+  --color-success-400: #34D399;
+  --color-warning-600: #D97706;
+  --color-warning-500: #F59E0B;
+  --color-warning-400: #FBBF24;
+  --color-error-600: #DC2626;
+  --color-error-500: #EF4444;
+  --color-error-400: #F87171;
+  --color-info-600: #1A6CAB;
+  --color-info-500: #1F7FC4;
+  --color-info-400: #5AA9E8;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* ── Surface & Background (dark theme) ── */
+  --surface-base:      #0E0E11;
+  --surface-raised:    #16161C;
+  --surface-overlay:   #1D1D25;
+  --surface-sunken:    #0A0A0D;
+  --surface-border:    #26262F;
+
+  /* ── Text ── */
+  --text-primary:      #EDEDF2;
+  --text-secondary:    #A0A0AD;
+  --text-muted:        #858592;
+  --text-inverse:      #0E0E11;
+
+  /* ── Interactive ── */
+  --interactive-default:  #1F7FC4;
+  --interactive-hover:    #1A6CAB;
+  --interactive-active:   #175D94;
+  --interactive-focus:    #1F7FC4;
+
+  /* ── Brand gradient (matches logo flow) ── */
+  --gradient-brand: linear-gradient(150deg, #243A9E 0%, #2A82C9 52%, #1AC6D6 100%);
+
+  /* ── Shadows ── */
+  --shadow-xs:    0 1px 2px  rgba(0, 0, 0, 0.4);
+  --shadow-sm:    0 2px 6px  rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-md:    0 4px 12px rgba(0, 0, 0, 0.4),  0 2px 4px rgba(0, 0, 0, 0.3);
+  --shadow-lg:    0 8px 24px rgba(0, 0, 0, 0.45), 0 4px 8px rgba(0, 0, 0, 0.3);
+  --shadow-xl:    0 16px 48px rgba(0, 0, 0, 0.5), 0 8px 16px rgba(0, 0, 0, 0.3);
+  --shadow-glow:  0 0 10px rgba(59, 130, 246, 0.35), 0 0 24px rgba(6, 182, 212, 0.12);
+  --shadow-glow-intense: 0 0 18px rgba(59, 130, 246, 0.55), 0 0 40px rgba(6, 182, 212, 0.25);
+  --shadow-dramatic:
+    rgba(0, 0, 0, 0.25) 0px 54px 55px,
+    rgba(0, 0, 0, 0.12) 0px -12px 30px,
+    rgba(0, 0, 0, 0.12) 0px 4px 6px,
+    rgba(0, 0, 0, 0.17) 0px 12px 13px,
+    rgba(0, 0, 0, 0.09) 0px -3px 5px;
+
+  /* ── De León design system ──
+     Mixed from the tokens above so a custom palette carries through. */
+  --hover-bg:      rgba(255, 255, 255, 0.05);
+  --border-strong: #4A4A55;
+  --accent-soft:   color-mix(in srgb, var(--interactive-default) 18%, transparent);
+  --accent-ink:    color-mix(in srgb, var(--interactive-default) 55%, white);
+  --focus-ring:    0 0 0 3px var(--accent-soft);
+  --shadow-pop:    0 18px 50px rgba(0, 0, 0, 0.45);
+  --popover-bg:    #131318;
+
+  /* Status tones: ink is text, soft is the background behind it. */
+  --tone-success: #34D399;  --tone-success-soft: rgba(16, 185, 129, 0.16);
+  --tone-warning: #FBBF24;  --tone-warning-soft: rgba(245, 158, 11, 0.16);
+  --tone-error:   #F87171;  --tone-error-soft:   rgba(239, 68, 68, 0.16);
+  --tone-info:    #5AA9E8;  --tone-info-soft:    rgba(31, 127, 196, 0.18);
+  --tone-accent:  #22D3EE;  --tone-accent-soft:  rgba(6, 182, 212, 0.16);
+  --tone-neutral: #A0A0AD;  --tone-neutral-soft: rgba(255, 255, 255, 0.07);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --r-xs: 6px;
+  --r-sm: 9px;
+  --r-md: 10px;
+  --r-lg: 12px;
+  --r-xl: 14px;
+  --r-2xl: 16px;
+  --r-pill: 999px;
+
+  /* ── Layers ──
+     One scale, so a menu opened inside a dialog is never hidden behind it. */
+  --z-shell:    30;
+  --z-drawer:   40;
+  --z-modal:    50;
+  --z-confirm:  70;
+  --z-popover:  80;
+  --z-tooltip:  90;
+}
+
+/* ── Light Theme Overrides ── */
+[data-theme='light'] {
+  color-scheme: light;
+
+  /* ── Surface & Background ── */
+  --surface-base:      #F6F6F8;
+  --surface-raised:    #FFFFFF;
+  --surface-overlay:   #F0F0F4;
+  --surface-sunken:    #E9E9EE;
+  --surface-border:    #E4E4EA;
+
+  /* ── Text ── */
+  --text-primary:      #1A1A22;
+  --text-secondary:    #5B5B68;
+  --text-muted:        #6A6A76;
+  --text-inverse:      #FFFFFF;
+
+  /* ── Interactive ── */
+  --interactive-default:  #1F7FC4;
+  --interactive-hover:    #1A6CAB;
+  --interactive-active:   #175D94;
+  --interactive-focus:    #1F7FC4;
+
+  /* ── Shadows (light theme — softer, more diffuse) ── */
+  --shadow-xs:    0 1px 2px  rgba(0, 0, 0, 0.06);
+  --shadow-sm:    0 2px 6px  rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md:    0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.05);
+  --shadow-lg:    0 8px 24px rgba(0, 0, 0, 0.1),  0 4px 8px rgba(0, 0, 0, 0.06);
+  --shadow-xl:    0 16px 48px rgba(0, 0, 0, 0.12), 0 8px 16px rgba(0, 0, 0, 0.06);
+  --shadow-glow:  0 0 10px rgba(37, 99, 235, 0.2), 0 0 24px rgba(6, 182, 212, 0.08);
+  --shadow-glow-intense: 0 0 18px rgba(37, 99, 235, 0.35), 0 0 40px rgba(6, 182, 212, 0.15);
+  --shadow-dramatic:
+    rgba(0, 0, 0, 0.12) 0px 54px 55px,
+    rgba(0, 0, 0, 0.06) 0px -12px 30px,
+    rgba(0, 0, 0, 0.06) 0px 4px 6px,
+    rgba(0, 0, 0, 0.08) 0px 12px 13px,
+    rgba(0, 0, 0, 0.04) 0px -3px 5px;
+
+  /* ── De León design system ──
+     Status inks are darker than the design's: its light values read between
+     2.3:1 and 3.8:1 on their tint, and text this small needs 4.5:1. */
+  --hover-bg:      rgba(15, 15, 25, 0.04);
+  --border-strong: #C2C2CC;
+  --accent-soft:   color-mix(in srgb, var(--interactive-default) 10%, transparent);
+  --accent-ink:    color-mix(in srgb, var(--interactive-default) 78%, black);
+  --shadow-pop:    0 18px 50px rgba(20, 20, 40, 0.14);
+  --popover-bg:    #FFFFFF;
+
+  --tone-success: #047857;  --tone-success-soft: rgba(16, 185, 129, 0.12);
+  --tone-warning: #92400E;  --tone-warning-soft: rgba(245, 158, 11, 0.14);
+  --tone-error:   #B91C1C;  --tone-error-soft:   rgba(239, 68, 68, 0.10);
+  --tone-info:    #1A5F99;  --tone-info-soft:    rgba(31, 127, 196, 0.12);
+  --tone-accent:  #0E6377;  --tone-accent-soft:  rgba(6, 182, 212, 0.13);
+  --tone-neutral: #5B5B68;  --tone-neutral-soft: rgba(15, 15, 25, 0.06);
+}

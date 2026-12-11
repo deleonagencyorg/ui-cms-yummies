@@ -1,0 +1,44 @@
+@layer components {
+  .page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .page-header__text {
+    flex: 1 1 320px;
+    min-width: 0;
+  }
+
+  .page-header__eyebrow {
+    margin-bottom: 8px;
+    font-size: 0.78125rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .page-header__title {
+    font-size: 1.5625rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    color: var(--text-primary);
+  }
+
+  .page-header__description {
+    max-width: 72ch;
+    margin-top: 6px;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+
+  .page-header__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+}
