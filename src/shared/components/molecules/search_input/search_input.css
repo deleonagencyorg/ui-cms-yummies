@@ -1,0 +1,158 @@
+@layer components {
+  /* ============================================
+     search_input — shared component
+     ============================================ */
+
+  /* ── Base ── */
+  .search-input {
+    width: 100%;
+  }
+
+  /* ── Wrapper ── */
+  .search-input__wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  /* ── Field ── */
+  .search-input__field {
+    width: 100%;
+    font-family: inherit;
+    color: var(--text-primary);
+    background: var(--surface-raised);
+    border: 1px solid var(--surface-border);
+    border-radius: var(--r-md);
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .search-input__field::placeholder {
+    color: var(--text-muted);
+  }
+
+  .search-input__field:hover {
+    border-color: var(--border-strong);
+  }
+
+  .search-input__field:focus {
+    border-color: var(--interactive-focus);
+    box-shadow: var(--focus-ring);
+  }
+
+  /* ── Sizes ── */
+  .search-input--sm .search-input__field {
+    font-size: 0.8125rem;
+    padding: 0.375rem 2rem 0.375rem 2rem;
+  }
+
+  .search-input--md .search-input__field {
+    height: 40px;
+    font-size: 0.875rem;
+    padding: 0.5rem 2.25rem 0.5rem 2.25rem;
+  }
+
+  .search-input--lg .search-input__field {
+    font-size: 1rem;
+    padding: 0.625rem 2.5rem 0.625rem 2.5rem;
+  }
+
+  /* ── Icon left (search / spinner) ── */
+  .search-input__icon-left {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    pointer-events: none;
+    line-height: 1;
+  }
+
+  .search-input--sm .search-input__icon-left {
+    left: 0.5rem;
+  }
+
+  .search-input--md .search-input__icon-left {
+    left: 0.75rem;
+  }
+
+  .search-input--lg .search-input__icon-left {
+    left: 0.875rem;
+  }
+
+  /* ── Search icon ── */
+  .search-input__search-icon {
+    display: block;
+  }
+
+  /* ── Spinner ── */
+  .search-input__spinner {
+    display: block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: search-input-spin 0.6s linear infinite;
+  }
+
+  /* ── Clear button ── */
+  .search-input__clear {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.25rem;
+    margin: 0;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-radius: 4px;
+    transition: color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .search-input--sm .search-input__clear {
+    right: 0.375rem;
+  }
+
+  .search-input--md .search-input__clear {
+    right: 0.5rem;
+  }
+
+  .search-input--lg .search-input__clear {
+    right: 0.625rem;
+  }
+
+  .search-input__clear:hover {
+    color: var(--text-secondary);
+    background: var(--surface-overlay);
+  }
+
+  .search-input__clear:focus-visible {
+    outline: 2px solid var(--interactive-focus);
+    outline-offset: 2px;
+  }
+
+  /* ── Keyframes ── */
+  @keyframes search-input-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* ── Reduced motion ── */
+  @media (prefers-reduced-motion: reduce) {
+    .search-input__field {
+      transition: none;
+    }
+
+    .search-input__clear {
+      transition: none;
+    }
+
+    .search-input__spinner {
+      animation-duration: 1.5s;
+    }
+  }
+}

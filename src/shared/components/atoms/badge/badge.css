@@ -1,0 +1,38 @@
+@layer components {
+  /* ============================================
+     badge — status indicator (De León design system)
+     ============================================ */
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: var(--r-pill);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  .badge--sm {
+    padding: 2px 8px;
+    font-size: 0.71875rem;
+  }
+
+  .badge__dot {
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .badge--default { color: var(--tone-neutral); background: var(--tone-neutral-soft); }
+  .badge--primary { color: var(--tone-info);    background: var(--tone-info-soft); }
+  .badge--success { color: var(--tone-success); background: var(--tone-success-soft); }
+  .badge--warning { color: var(--tone-warning); background: var(--tone-warning-soft); }
+  .badge--error   { color: var(--tone-error);   background: var(--tone-error-soft); }
+  .badge--accent  { color: var(--tone-accent);  background: var(--tone-accent-soft); }
+}

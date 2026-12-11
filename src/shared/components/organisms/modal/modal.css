@@ -1,0 +1,115 @@
+@layer components {
+  .modal {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-modal);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(0, 0, 0, 0.55);
+    animation: modal-fade 0.16s var(--ease);
+  }
+
+  .modal__card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-height: min(90vh, 100dvh - 32px);
+    background: var(--surface-raised);
+    border: 1px solid var(--surface-border);
+    border-radius: var(--r-2xl);
+    box-shadow: var(--shadow-pop);
+    outline: none;
+    overflow: hidden;
+    animation: modal-rise 0.22s var(--ease);
+  }
+
+  .modal__card--sm { max-width: 440px; }
+  .modal__card--md { max-width: 560px; }
+  .modal__card--lg { max-width: 720px; }
+  .modal__card--xl { max-width: 1040px; }
+
+  .modal__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--surface-border);
+  }
+
+  .modal__title {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.35;
+    color: var(--text-primary);
+  }
+
+  .modal__description {
+    margin-top: 3px;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+
+  .modal__close {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    margin: -4px -8px -4px 0;
+    border-radius: var(--r-sm);
+    color: var(--text-secondary);
+  }
+
+  .modal__close:hover {
+    background: var(--hover-bg);
+    color: var(--text-primary);
+  }
+
+  .modal__close:focus-visible {
+    outline: 2px solid var(--interactive-focus);
+  }
+
+  .modal__content {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .modal__body {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-height: 0;
+    padding: 20px 22px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .modal__footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 14px 22px;
+    border-top: 1px solid var(--surface-border);
+  }
+
+  @keyframes modal-fade {
+    from { opacity: 0; }
+  }
+
+  @keyframes modal-rise {
+    from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .modal,
+    .modal__card {
+      animation: none;
+    }
+  }
+}

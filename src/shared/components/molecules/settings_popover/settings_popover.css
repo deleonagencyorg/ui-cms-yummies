@@ -1,0 +1,142 @@
+@layer components {
+  /* ============================================
+     settings_popover — shared component (De León design system)
+     ============================================ */
+
+  .settings-popover {
+    position: fixed;
+    z-index: var(--z-popover);
+    width: min(300px, calc(100vw - 24px));
+    max-height: min(72vh, 540px);
+    overflow-y: auto;
+    padding: 8px;
+    background: var(--popover-bg);
+    border: 1px solid var(--surface-border);
+    border-radius: var(--r-xl);
+    box-shadow: var(--shadow-pop);
+    animation: settings-popover-in 0.16s var(--ease);
+  }
+
+  @keyframes settings-popover-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+    }
+  }
+
+  .settings-popover__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 30px;
+    padding: 4px 8px 2px;
+  }
+
+  .settings-popover__title {
+    font-size: 0.78125rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .settings-popover__reset {
+    padding: 2px 6px;
+    border: none;
+    border-radius: var(--r-xs);
+    background: none;
+    color: var(--accent-ink);
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .settings-popover__reset:hover {
+    background: var(--hover-bg);
+  }
+
+  .settings-popover__hint {
+    margin: 0;
+    padding: 0 8px 6px;
+    font-size: 0.71875rem;
+    color: var(--text-muted);
+  }
+
+  .settings-popover__group {
+    margin: 0;
+    padding: 10px 8px 4px;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .settings-popover__row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 38px;
+    padding: 0 8px;
+    border-radius: var(--r-sm);
+    background: var(--popover-bg);
+    color: var(--text-primary);
+  }
+
+  .settings-popover__row:hover {
+    background: linear-gradient(var(--hover-bg), var(--hover-bg)) var(--popover-bg);
+  }
+
+  .settings-popover__row--dragging {
+    position: relative;
+    z-index: 5;
+    background: var(--surface-raised);
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.34);
+    scale: 1.03;
+  }
+
+  .settings-popover__grip {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 20px;
+    height: 26px;
+    padding: 0;
+    border: none;
+    border-radius: var(--r-xs);
+    background: none;
+    color: var(--text-muted);
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .settings-popover__grip:hover,
+  .settings-popover__row--dragging .settings-popover__grip {
+    color: var(--text-primary);
+  }
+
+  .settings-popover__row--dragging .settings-popover__grip {
+    cursor: grabbing;
+  }
+
+  .settings-popover__name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  .settings-popover__grip:focus-visible,
+  .settings-popover__reset:focus-visible {
+    outline: 2px solid var(--interactive-focus);
+    outline-offset: 1px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .settings-popover {
+      animation: none;
+    }
+  }
+}

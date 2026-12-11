@@ -1,0 +1,101 @@
+@layer components {
+  /* ============================================
+     tabs — shared component
+     ============================================ */
+
+  /* ── Container ── */
+  .tabs {
+    width: 100%;
+  }
+
+  /* ── Tab list ── */
+  .tabs__list {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    border-bottom: 1px solid var(--surface-border);
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .tabs__list::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* ── Individual tab button ── */
+  .tabs__tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    font-family: inherit;
+    font-size: 0.84375rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.2s ease, border-color 0.2s ease;
+    position: relative;
+    bottom: -1px;
+  }
+
+  .tabs__tab:hover:not(:disabled) {
+    color: var(--text-secondary);
+  }
+
+  .tabs__tab:focus-visible {
+    outline: 2px solid var(--interactive-focus);
+    outline-offset: -2px;
+  }
+
+  /* ── Active tab ── */
+  .tabs__tab--active {
+    color: var(--accent-ink);
+    border-bottom-color: var(--interactive-default);
+  }
+
+  .tabs__tab--active:hover:not(:disabled) {
+    color: var(--accent-ink);
+  }
+
+  /* ── Disabled tab ── */
+  .tabs__tab--disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  /* ── Tab icon ── */
+  .tabs__tab-icon {
+    display: inline-flex;
+    align-items: center;
+    font-size: 1.1em;
+    line-height: 1;
+  }
+
+  /* ── Tab label ── */
+  .tabs__tab-label {
+    line-height: 1.4;
+  }
+
+  /* ── Panel ── */
+  .tabs__panel {
+    padding: 1rem 0;
+  }
+
+  .tabs__panel:focus-visible {
+    outline: 2px solid var(--interactive-focus);
+    outline-offset: 2px;
+  }
+
+  /* ── Reduced motion ── */
+  @media (prefers-reduced-motion: reduce) {
+    .tabs__tab {
+      transition: none;
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import ProtectedRoute from '@/components/ProtectedRoute'
@@ -44,6 +45,9 @@ import Promotions from './pages/Promotions'
 import ProductCategories from './pages/ProductCategories'
 import Gallery from './pages/Gallery'
 
+// Every shared component and state on one page. Not in production builds.
+const UiPreview = import.meta.env.DEV ? lazy(() => import('@/dev/ui_preview')) : null
+
 function App() {
   const { isAuthenticated, loading } = useAuth()
 
@@ -60,6 +64,8 @@ function App() {
 
   return (
     <Routes>
+      {UiPreview && <Route path="/__ui" element={<Suspense><UiPreview /></Suspense>} />}
+
       {/* Public routes */}
       <Route
         path="/"

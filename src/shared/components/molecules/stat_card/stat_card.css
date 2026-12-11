@@ -1,0 +1,49 @@
+@layer components {
+  .stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 16px 18px;
+    background: var(--surface-raised);
+    border: 1px solid var(--surface-border);
+    border-radius: var(--r-2xl);
+  }
+
+  .stat-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .stat-card__label {
+    font-size: 0.78125rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .stat-card__icon {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: var(--r-sm);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+
+  .stat-card__value {
+    font-size: 1.625rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 30px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+  }
+
+  .stat-card__detail {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+}

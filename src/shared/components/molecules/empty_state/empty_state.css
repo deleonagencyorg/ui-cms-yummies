@@ -1,0 +1,48 @@
+@layer components {
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 24px;
+    text-align: center;
+    background: var(--surface-raised);
+    border: 1.5px dashed var(--surface-border);
+    border-radius: var(--r-2xl);
+  }
+
+  .empty-state__icon {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 18px;
+    border-radius: var(--r-2xl);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+
+  .empty-state__icon svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .empty-state__title {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+  }
+
+  .empty-state__description {
+    max-width: 360px;
+    margin-top: 6px;
+    font-size: 0.84375rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+
+  .empty-state__action {
+    margin-top: 18px;
+  }
+}

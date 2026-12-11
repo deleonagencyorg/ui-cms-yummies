@@ -1,0 +1,156 @@
+@layer components {
+  /* ============================================
+     tooltip — shared utility tooltip
+     ============================================ */
+
+  /* ── Trigger wrapper ── */
+  .tooltip-trigger {
+    display: inline-flex;
+    vertical-align: middle;
+  }
+
+  /* ── Tooltip bubble ── */
+  .tooltip {
+    z-index: var(--z-tooltip);
+    pointer-events: none;
+    max-width: 260px;
+    width: max-content;
+    border-radius: var(--r-sm);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
+    /* Default (dark theme) — dark tooltip on dark UI */
+    background: #2a2a33;
+    color: var(--color-neutral-100);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow:
+      0 4px 16px rgba(0, 0, 0, 0.4),
+      0 1px 4px rgba(0, 0, 0, 0.25),
+      inset 0 0.5px 0 rgba(255, 255, 255, 0.06);
+
+    /* animation base */
+    opacity: 0;
+    transition:
+      opacity 0.15s cubic-bezier(0.4, 0, 0.2, 1),
+      transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .tooltip--visible {
+    opacity: 1;
+  }
+
+  /* ── Position-specific transforms ── */
+  .tooltip--top {
+    transform: translateY(4px);
+  }
+  .tooltip--top.tooltip--visible {
+    transform: translateY(0);
+  }
+
+  .tooltip--bottom {
+    transform: translateY(-4px);
+  }
+  .tooltip--bottom.tooltip--visible {
+    transform: translateY(0);
+  }
+
+  .tooltip--left {
+    transform: translateX(4px);
+  }
+  .tooltip--left.tooltip--visible {
+    transform: translateX(0);
+  }
+
+  .tooltip--right {
+    transform: translateX(-4px);
+  }
+  .tooltip--right.tooltip--visible {
+    transform: translateX(0);
+  }
+
+  /* ── Content text ── */
+  .tooltip__content {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0.01em;
+    white-space: pre-line;
+    word-break: break-word;
+  }
+
+  /* ── Size variants ── */
+  .tooltip--sm .tooltip__content {
+    padding: 0.3125rem 0.5rem;
+    font-size: 0.6875rem;
+  }
+
+  .tooltip--md .tooltip__content {
+    padding: 0.4375rem 0.625rem;
+    font-size: 0.75rem;
+  }
+
+  /* ── Arrow ── */
+  .tooltip__arrow {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: inherit;
+    border: inherit;
+    border-radius: 1px;
+  }
+
+  /* ── Arrow positioning per direction ── */
+  .tooltip--top .tooltip__arrow {
+    bottom: -4px;
+    left: 50%;
+    transform: translateX(-50%) rotate(45deg);
+    border-top: none;
+    border-left: none;
+  }
+
+  .tooltip--bottom .tooltip__arrow {
+    top: -4px;
+    left: 50%;
+    transform: translateX(-50%) rotate(45deg);
+    border-bottom: none;
+    border-right: none;
+  }
+
+  .tooltip--left .tooltip__arrow {
+    right: -4px;
+    top: 50%;
+    transform: translateY(-50%) rotate(45deg);
+    border-bottom: none;
+    border-left: none;
+  }
+
+  .tooltip--right .tooltip__arrow {
+    left: -4px;
+    top: 50%;
+    transform: translateY(-50%) rotate(45deg);
+    border-top: none;
+    border-right: none;
+  }
+
+  /* ============================================
+     Light Theme — dark tooltip for contrast
+     ============================================ */
+  [data-theme='light'] .tooltip {
+    background: rgba(15, 15, 15, 0.92);
+    color: var(--color-neutral-50);
+    border-color: rgba(255, 255, 255, 0.04);
+    box-shadow:
+      0 4px 16px rgba(0, 0, 0, 0.12),
+      0 1px 4px rgba(0, 0, 0, 0.06),
+      inset 0 0.5px 0 rgba(255, 255, 255, 0.04);
+  }
+
+  /* ── Reduced motion ── */
+  @media (prefers-reduced-motion: reduce) {
+    .tooltip {
+      transition: none;
+      transform: none !important;
+    }
+  }
+}

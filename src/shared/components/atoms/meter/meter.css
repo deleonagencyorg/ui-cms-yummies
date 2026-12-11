@@ -1,0 +1,21 @@
+@layer components {
+  .meter {
+    width: 100%;
+    height: 6px;
+    border-radius: var(--r-pill);
+    background: var(--surface-border);
+    overflow: hidden;
+  }
+
+  .meter > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--interactive-default);
+    transition: width 0.4s var(--ease);
+  }
+
+  .meter--success > span { background: var(--color-success-500); }
+  .meter--warning > span { background: var(--color-warning-500); }
+  .meter--danger > span { background: var(--color-error-500); }
+}

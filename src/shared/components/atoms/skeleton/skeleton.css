@@ -1,0 +1,76 @@
+@layer components {
+  /* ============================================
+     skeleton — shared component
+     ============================================ */
+
+  /* ── Base ── */
+  .skeleton {
+    display: block;
+    background: var(--surface-overlay);
+    animation: skeleton-shimmer 1.5s ease-in-out infinite;
+    background-size: 200% 100%;
+    background-image: linear-gradient(
+      90deg,
+      var(--surface-overlay) 0%,
+      var(--surface-overlay) 33%,
+      var(--surface-border) 50%,
+      var(--surface-overlay) 67%,
+      var(--surface-overlay) 100%
+    );
+  }
+
+  /* ── Variants ── */
+  .skeleton--text {
+    border-radius: 4px;
+    height: 1em;
+    width: 100%;
+  }
+
+  .skeleton--circular {
+    border-radius: 50%;
+  }
+
+  .skeleton--rectangular {
+    border-radius: 8px;
+  }
+
+  /* ── Lines container (text variant with multiple lines) ── */
+  .skeleton__lines {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+  }
+
+  .skeleton__lines .skeleton--text:last-child {
+    width: 70%;
+  }
+
+  /* ── Keyframes ── */
+  @keyframes skeleton-shimmer {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+
+  @keyframes skeleton-pulse {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.4;
+    }
+  }
+
+  /* ── Reduced motion: pulse instead of shimmer ── */
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton {
+      background-image: none;
+      background-size: auto;
+      animation: skeleton-pulse 2s ease-in-out infinite;
+    }
+  }
+}
