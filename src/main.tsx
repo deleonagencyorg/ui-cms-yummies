@@ -1,3 +1,5 @@
+// First, so the cascade layers are declared before any component stylesheet.
+import '@/index.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
@@ -7,7 +9,6 @@ import { ThemeProvider } from '@/contexts/ThemeContext'
 import { AuthProvider } from '@/contexts/AuthContext'
 import { SiteProvider } from '@/contexts/SiteContext'
 import '@/i18n'
-import '@/index.css'
 import App from '@/App.tsx'
 
 const queryClient = new QueryClient()
