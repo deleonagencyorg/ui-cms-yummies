@@ -1,0 +1,124 @@
+@layer components {
+  .app-layout {
+    --rail-width: 268px;
+
+    min-height: 100vh;
+    padding-left: var(--rail-width);
+    background: var(--surface-base);
+    transition: padding-left 0.42s var(--ease);
+  }
+
+  .app-layout--rail-collapsed {
+    --rail-width: 76px;
+  }
+
+  .app-layout__sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: calc(var(--z-shell) + 1);
+    width: var(--rail-width);
+    height: 100vh;
+    transition: width 0.42s var(--ease);
+  }
+
+  .app-layout__topbar {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-shell);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 64px;
+    padding: 0 32px;
+    background: var(--surface-base);
+    border-bottom: 1px solid var(--surface-border);
+  }
+
+  .app-layout__title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+  }
+
+  .app-layout__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  .app-layout__menu {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    margin-left: -8px;
+    border-radius: var(--r-md);
+    color: var(--text-secondary);
+  }
+
+  .app-layout__menu:hover {
+    background: var(--hover-bg);
+    color: var(--text-primary);
+  }
+
+  .app-layout__menu svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  /* No z-index here: pages still open dialogs inside it that cover the rail. */
+  .app-layout__main {
+    padding: 32px;
+  }
+
+  .app-layout__overlay {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-drawer);
+    background: rgba(0, 0, 0, 0.55);
+  }
+
+  .app-layout__drawer {
+    width: min(288px, 86vw);
+    height: 100dvh;
+    outline: none;
+    animation: drawer-in 0.26s var(--ease);
+  }
+
+  @keyframes drawer-in {
+    from { transform: translateX(-100%); }
+  }
+
+  @media (max-width: 1023px) {
+    .app-layout {
+      padding-left: 0;
+    }
+
+    .app-layout__topbar {
+      padding: 0 16px;
+    }
+
+    .app-layout__main {
+      padding: 20px 16px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app-layout,
+    .app-layout__sidebar {
+      transition: none;
+    }
+
+    .app-layout__drawer {
+      animation: none;
+    }
+  }
+}

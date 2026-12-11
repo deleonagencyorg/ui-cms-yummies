@@ -47,6 +47,8 @@ function DefaultFallback({ error, onReset }: { error: Error; onReset: () => void
 
 interface ErrorBoundaryProps {
   children: ReactNode;
+  /** A change here, such as a new page, clears the error. */
+  resetKey?: string;
   fallback?: ReactNode | ((error: Error, reset: () => void) => ReactNode);
   onError?: (error: Error, errorInfo: ErrorInfo) => void;
 }
@@ -74,6 +76,10 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
     this.props.onError?.(error, errorInfo);
+  }
+
+  componentDidUpdate(previous: ErrorBoundaryProps): void {
+    if (this.state.hasError && previous.resetKey !== this.props.resetKey) this.reset();
   }
 
   reset = (): void => {

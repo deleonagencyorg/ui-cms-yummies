@@ -1903,11 +1903,10 @@
     "noResults": "Ningún módulo coincide con su búsqueda.",
     "collapse": "Contraer barra lateral",
     "expand": "Expandir barra lateral",
-    "expandGroup": "Expandir grupo",
-    "collapseGroup": "Contraer grupo",
     "reorder": "Reordenar menú",
     "resetOrder": "Restablecer orden del menú",
-    "done": "Listo"
+    "done": "Listo",
+    "userMenu": "Menú de usuario"
   },
   "modal": {
     "close": "Cerrar"

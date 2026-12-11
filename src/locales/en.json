@@ -909,11 +909,10 @@
     "noResults": "No modules match your search.",
     "collapse": "Collapse sidebar",
     "expand": "Expand sidebar",
-    "expandGroup": "Expand group",
-    "collapseGroup": "Collapse group",
     "reorder": "Reorder menu",
     "resetOrder": "Restore menu order",
-    "done": "Done"
+    "done": "Done",
+    "userMenu": "User menu"
   },
   "modal": {
     "close": "Close"
