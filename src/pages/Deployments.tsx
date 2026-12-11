@@ -12,11 +12,13 @@ import Modal from '@/components/Modal'
 import Pagination from '@/components/Pagination'
 import DeployDialog from '@/components/deployments/DeployDialog'
 import EnvironmentFormModal from '@/components/deployments/EnvironmentFormModal'
+import VercelSettingsModal from '@/components/deployments/VercelSettingsModal'
 import { formatDateTime, formatDuration, timeAgo } from '@/components/deployments/format'
 import { useAuth } from '@/contexts/AuthContext'
 import { useSite } from '@/contexts/SiteContext'
 import { useSiteModules } from '@/lib/siteModules'
 import { useDeployCheck, useSiteDeployments, useSiteEnvironments } from '@/queries/site-environments'
+import { useVercelSettings } from '@/queries/vercel-settings'
 import { useDeleteSiteEnvironment } from '@/mutations/site-environments'
 import { DEPLOYMENT_STATE_STYLES, deployGateMessage, deploymentStateLabel } from '@/constants/deployGate'
 import {
@@ -42,6 +44,8 @@ export default function Deployments() {
   const [formTarget, setFormTarget] = useState<SiteEnvironmentResponse | 'new' | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<SiteEnvironmentResponse | null>(null)
 
+  const [vercelOpen, setVercelOpen] = useState(false)
+  const { data: vercelSettings } = useVercelSettings(isRoot)
   const { data: environments, isLoading: envLoading, error: envError } = useSiteEnvironments(siteId)
   const { data: deployments, isLoading: historyLoading } = useSiteDeployments(siteId, {
     page,
@@ -157,14 +161,40 @@ export default function Deployments() {
               </p>
             </div>
             {isRoot && (
-              <button
-                onClick={() => setFormTarget('new')}
-                className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
-              >
-                {t('Add environment')}
-              </button>
+              <div className="flex gap-2 flex-wrap">
+                <button
+                  onClick={() => setVercelOpen(true)}
+                  disabled={!vercelSettings}
+                  className="px-4 py-2 border border-border rounded-lg hover:bg-secondary transition-colors flex items-center gap-2 disabled:opacity-50"
+                >
+                  {vercelSettings && (
+                    <span
+                      className={`w-2 h-2 rounded-full ${vercelSettings.connected ? 'bg-green-500' : 'bg-amber-500'}`}
+                      aria-hidden="true"
+                    />
+                  )}
+                  {t('Vercel connection')}
+                </button>
+                <button
+                  onClick={() => setFormTarget('new')}
+                  className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
+                >
+                  {t('Add environment')}
+                </button>
+              </div>
             )}
           </div>
+
+          {vercelSettings && !vercelSettings.connected && (
+            <div className="mb-6 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 flex items-center justify-between gap-3 flex-wrap">
+              <span>
+                {t('Vercel is not connected. Build status is not followed, so production can only be deployed by overriding the review gate.')}
+              </span>
+              <button onClick={() => setVercelOpen(true)} className="font-medium underline">
+                {t('Connect Vercel')}
+              </button>
+            </div>
+          )}
 
           {envLoading ? (
             <div className="text-center py-12">
@@ -275,6 +305,10 @@ export default function Deployments() {
 
       {deployTarget && (
         <DeployDialog siteId={siteId} environment={deployTarget} onClose={() => setDeployTarget(null)} />
+      )}
+
+      {vercelOpen && vercelSettings && (
+        <VercelSettingsModal settings={vercelSettings} onClose={() => setVercelOpen(false)} />
       )}
 
       {formTarget && (
