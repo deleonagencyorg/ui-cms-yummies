@@ -50,6 +50,8 @@ export default function DeployDialog({ siteId, environment, perEnvironment = fal
       ? gateOpen
       : (gateOpen && reviewConfirmed) || (isRoot && override && overrideReason.trim().length > 0))
 
+  const label = perEnvironment ? t('Build {{env}} now', { env: environment.name }) : t('Deploy {{env}}', { env: environment.name })
+
   const handleDeploy = () => {
     deploy.mutate({
       siteId,
@@ -63,7 +65,7 @@ export default function DeployDialog({ siteId, environment, perEnvironment = fal
   }
 
   return (
-    <Modal title={t('Deploy {{env}}', { env: environment.name })} onClose={onClose} maxWidth="max-w-lg" scrollBody>
+    <Modal title={label} onClose={onClose} maxWidth="max-w-lg" scrollBody>
       <div className="p-6 space-y-5">
         <p className="text-sm text-card-foreground">
           {perEnvironment
@@ -85,13 +87,13 @@ export default function DeployDialog({ siteId, environment, perEnvironment = fal
             {t('Checking...')}
           </div>
         ) : blocked ? (
-          <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+          <div className="rounded-lg bg-danger-soft p-4 text-sm text-danger">
             {deployGateMessage(t, check.reason)}
           </div>
         ) : needsReview ? (
           <>
             {gateOpen ? (
-              <div className="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800">
+              <div className="rounded-lg bg-success-soft p-4 text-sm text-success">
                 {t('{{preview}} was built with the current content {{when}}.', {
                   preview: latest?.environmentName ?? reviewedEnv?.name ?? t('A preview'),
                   when: timeAgo(latest?.finishedAt ?? latest?.createdAt),
@@ -103,7 +105,7 @@ export default function DeployDialog({ siteId, environment, perEnvironment = fal
                 )}
               </div>
             ) : (
-              <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 space-y-3">
+              <div className="rounded-lg bg-warning-soft p-4 text-sm text-warning space-y-3">
                 <p>{deployGateMessage(t, check.reason)}</p>
                 {check.contentUpdatedAt && (
                   <p className="text-xs">{t('Last content change: {{when}}', { when: timeAgo(check.contentUpdatedAt) })}</p>
@@ -180,11 +182,9 @@ export default function DeployDialog({ siteId, environment, perEnvironment = fal
             type="button"
             onClick={handleDeploy}
             disabled={!canSubmit}
-            className={`px-4 py-2 rounded-lg text-white disabled:opacity-50 ${
-              environment.kind === 'production' ? 'bg-red-600 hover:bg-red-700' : 'bg-primary hover:bg-primary/90'
-            }`}
+            className="px-4 py-2 rounded-lg text-white bg-primary hover:bg-primary/90 disabled:opacity-50"
           >
-            {deploy.isPending ? t('Starting...') : t('Deploy {{env}}', { env: environment.name })}
+            {deploy.isPending ? t('Starting...') : label}
           </button>
         </div>
       </div>

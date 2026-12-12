@@ -2,87 +2,123 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ContentChange, ContentStatus } from '@/actions/content'
 import type { SiteEnvironmentResponse } from '@/actions/site-environments'
-import { timeAgo } from '@/components/deployments/format'
+import { formatDateTime, timeAgo } from '@/components/deployments/format'
 import { useContentChanges, useContentStatus } from '@/queries/content'
+import { Badge } from '@/shared/components/atoms/badge'
 import { Button } from '@/shared/components/atoms/button'
 import { Checkbox } from '@/shared/components/atoms/checkbox'
+import { CheckIcon } from '@/shared/components/atoms/icons'
+import { Skeleton } from '@/shared/components/atoms/skeleton'
+import { EmptyState } from '@/shared/components/molecules/empty_state'
+import { SearchInput } from '@/shared/components/molecules/search_input'
+import { Segmented } from '@/shared/components/molecules/segmented'
+import { ClientDataTable, NameCell, type ClientDataTableColumn } from '@/shared/components/organisms/data_table'
 import { useContentDeploy } from './ContentDeployProvider'
 import { contentTypeLabel, reviewReasonLabel } from './labels'
-import { VersionBadges } from './VersionBadges'
 import { VersionHistory } from './VersionHistory'
 
 const PAGE = 50
 const idOf = (item: Pick<ContentStatus, 'type' | 'key'>) => `${item.type}:${item.key}`
 
-/** What each environment still has to receive, and the history of every item. */
-export function ContentPanel({ siteId, environments }: { siteId: string; environments: SiteEnvironmentResponse[] }) {
+interface PendingContentProps {
+  siteId: string
+  environments: SiteEnvironmentResponse[]
+  /** Saved changes each environment does not show, by environment ID. */
+  counts: Record<string, number>
+  envId: string
+  onEnvChange: (envId: string) => void
+}
+
+/** Saved changes that an environment does not show yet, ready to be sent. */
+export function PendingContent({ siteId, environments, counts, envId, onEnvChange }: PendingContentProps) {
   const { t } = useTranslation()
-  const production = environments.find((env) => env.kind === 'production') ?? environments[0]
-  const [envId, setEnvId] = useState(production?.id ?? '')
   const env = environments.find((item) => item.id === envId)
+  if (!env) return null
 
   return (
-    <div className="bg-card rounded-lg shadow-lg border border-border p-6">
-      <div className="flex items-start justify-between gap-4 mb-6 flex-wrap">
-        <div>
-          <h3 className="text-lg font-semibold text-card-foreground">{t('Content')}</h3>
-          <p className="text-sm text-muted-foreground mt-1">
-            {env
-              ? t('Saved changes that {{env}} does not show yet.', { env: env.name })
-              : t('All the content of the site and the version each environment shows.')}
-          </p>
-        </div>
-        <select
-          value={envId}
-          onChange={(event) => setEnvId(event.target.value)}
-          aria-label={t('Content')}
-          className="px-4 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-        >
-          {environments.map((item) => (
-            <option key={item.id} value={item.id}>{t('Pending for {{env}}', { env: item.name })}</option>
-          ))}
-          <option value="">{t('All content')}</option>
-        </select>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <span className="text-sm text-muted-foreground">{t('Not sent yet to')}</span>
+        <Segmented
+          label={t('Not sent yet to')}
+          value={env.id}
+          onChange={onEnvChange}
+          options={environments.map((item) => ({
+            value: item.id,
+            label: (
+              <>
+                {item.name}
+                {!!counts[item.id] && <small className="ml-1.5 text-xs font-medium opacity-75">{counts[item.id]}</small>}
+              </>
+            ),
+          }))}
+        />
       </div>
-      {env ? (
-        <PendingChanges key={env.id} siteId={siteId} env={env} environments={environments} />
-      ) : (
-        <AllContent siteId={siteId} environments={environments} />
-      )}
+      <PendingList key={env.id} siteId={siteId} env={env} />
     </div>
   )
 }
 
-function PendingChanges({ siteId, env, environments }: {
-  siteId: string
-  env: SiteEnvironmentResponse
-  environments: SiteEnvironmentResponse[]
-}) {
+function PendingList({ siteId, env }: { siteId: string; env: SiteEnvironmentResponse }) {
   const { t } = useTranslation()
   const { data, isLoading, error } = useContentChanges(siteId, env.id)
   const { deploy, isDeploying } = useContentDeploy()
   const [selected, setSelected] = useState<string[]>([])
-  const ready = data?.filter((item) => item.ready > 0) ?? []
-  // After sending, items leave the list: ignore their old selection.
+  const [search, setSearch] = useState('')
+  const [limit, setLimit] = useState(PAGE)
+  const [history, setHistory] = useState<ContentStatus | null>(null)
+
+  const found = useMemo(() => {
+    const text = search.trim().toLowerCase()
+    return (data ?? [])
+      .filter((item) => !text || `${item.title} ${contentTypeLabel(t, item.type)}`.toLowerCase().includes(text))
+      .sort((a, b) => Number(b.ready > 0) - Number(a.ready > 0) || b.updatedAt.localeCompare(a.updatedAt))
+  }, [data, search, t])
+
+  if (isLoading) return <Skeleton variant="rectangular" height={180} />
+  if (error) return <p role="alert" className="rounded-lg bg-danger-soft px-4 py-3 text-sm text-danger">{t('Could not load the content')}</p>
+  if (!data?.length) {
+    return (
+      <EmptyState
+        icon={<CheckIcon />}
+        title={t('{{env}} is up to date', { env: env.name })}
+        description={t('It shows the latest version of everything that was saved.')}
+      />
+    )
+  }
+
+  // Only what is on screen can be selected, so nothing hidden by a search is sent.
+  const ready = found.filter((item) => item.ready > 0)
   const chosen = ready.filter((item) => selected.includes(idOf(item)))
 
   return (
-    <ContentList
-      siteId={siteId}
-      environments={environments}
-      items={data}
-      loading={isLoading}
-      failed={!!error}
-      empty={t('{{env}} is up to date with every saved change.', { env: env.name })}
-      header={
-        ready.length > 0 && (
-          <div className="flex items-center justify-between gap-3 flex-wrap rounded-lg bg-secondary/50 px-4 py-3">
-            <Checkbox
-              label={t('Select all that are ready ({{n}})', { n: ready.length })}
-              checked={chosen.length === ready.length}
-              indeterminate={chosen.length > 0 && chosen.length < ready.length}
-              onChange={() => setSelected(chosen.length === ready.length ? [] : ready.map(idOf))}
+    <section className="overflow-hidden rounded-2xl border border-border bg-card">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3">
+        {ready.length === 0 && !search ? (
+          <p className="min-w-0 flex-1 basis-64 text-sm text-card-foreground">
+            {t('Nothing is ready for {{env}} yet: each change must first finish a build on a preview.', { env: env.name })}
+          </p>
+        ) : (
+          <Checkbox
+            label={chosen.length > 0 ? t('{{n}} selected', { n: chosen.length }) : t('Select all that are ready ({{n}})', { n: ready.length })}
+            checked={ready.length > 0 && chosen.length === ready.length}
+            indeterminate={chosen.length > 0 && chosen.length < ready.length}
+            disabled={ready.length === 0}
+            onChange={() => setSelected(chosen.length === ready.length ? [] : ready.map(idOf))}
+          />
+        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {data.length > 10 && (
+            <SearchInput
+              value={search}
+              onChange={(value) => {
+                setSearch(value)
+                setLimit(PAGE)
+              }}
+              placeholder={t('Search content...')}
             />
+          )}
+          {ready.length > 0 && (
             <Button
               disabled={chosen.length === 0 || !env.isActive}
               loading={isDeploying}
@@ -94,128 +130,144 @@ function PendingChanges({ siteId, env, environments }: {
                 })
               }
             >
-              {t('Send {{n}} to {{env}}', { n: chosen.length, env: env.name })}
+              {t('Send to {{env}}', { env: env.name })}
             </Button>
-          </div>
-        )
-      }
-      renderSelect={(item) => {
-        const change = item as ContentChange
-        return (
-          <Checkbox
-            aria-label={item.title}
-            disabled={!change.ready}
-            checked={chosen.includes(change)}
-            onChange={(event) =>
-              setSelected((list) => (event.target.checked ? [...list, idOf(item)] : list.filter((id) => id !== idOf(item))))
-            }
-          />
-        )
-      }}
-      renderNote={(item) => {
-        const change = item as ContentChange
-        if (!change.ready) return reviewReasonLabel(t, change.reason)
-        return change.ready < change.latest
-          ? t('Version {{n}} is ready; the latest one still needs a review.', { n: change.ready })
-          : ''
-      }}
-    />
-  )
-}
+          )}
+        </div>
+      </div>
 
-function AllContent({ siteId, environments }: { siteId: string; environments: SiteEnvironmentResponse[] }) {
-  const { t } = useTranslation()
-  const { data, isLoading, error } = useContentStatus(siteId)
-  return (
-    <ContentList
-      siteId={siteId}
-      environments={environments}
-      items={data}
-      loading={isLoading}
-      failed={!!error}
-      empty={t('There is no content yet.')}
-    />
-  )
-}
-
-function ContentList({ siteId, environments, items, loading, failed, empty, header, renderSelect, renderNote }: {
-  siteId: string
-  environments: SiteEnvironmentResponse[]
-  items: ContentStatus[] | undefined
-  loading: boolean
-  failed: boolean
-  empty: string
-  header?: React.ReactNode
-  renderSelect?: (item: ContentStatus) => React.ReactNode
-  renderNote?: (item: ContentStatus) => string
-}) {
-  const { t } = useTranslation()
-  const [search, setSearch] = useState('')
-  const [limit, setLimit] = useState(PAGE)
-  const [history, setHistory] = useState<ContentStatus | null>(null)
-
-  const found = useMemo(() => {
-    const text = search.trim().toLowerCase()
-    return (items ?? [])
-      .filter((item) => !text || `${item.title} ${contentTypeLabel(t, item.type)}`.toLowerCase().includes(text))
-      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-  }, [items, search, t])
-
-  if (loading) return <p className="text-muted-foreground">{t('Loading...')}</p>
-  if (failed) return <p className="text-red-500">{t('Could not load the content')}</p>
-  if (!items?.length) return <p className="text-center py-8 text-muted-foreground">{empty}</p>
-
-  return (
-    <div className="space-y-4">
-      {items.length > 10 && (
-        <input
-          type="search"
-          value={search}
-          onChange={(event) => {
-            setSearch(event.target.value)
-            setLimit(PAGE)
-          }}
-          placeholder={t('Search content...')}
-          className="w-full px-4 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-        />
-      )}
-      {header}
       <ul className="divide-y divide-border">
-        {found.slice(0, limit).map((item) => {
-          const note = renderNote?.(item)
-          return (
-            <li key={idOf(item)} className="flex items-start gap-3 py-3">
-              {renderSelect && <span className="pt-0.5">{renderSelect(item)}</span>}
-              <div className="min-w-0 flex-1 space-y-1">
-                <p className="text-sm font-medium text-card-foreground break-words">
-                  {item.title || t('Untitled')}
-                  <span className="ml-2 font-normal text-muted-foreground">{contentTypeLabel(t, item.type)}</span>
-                </p>
-                <VersionBadges status={item} environments={environments} />
-                <p className="text-xs text-muted-foreground">
-                  {timeAgo(item.updatedAt)}{item.updatedBy && ` · ${item.updatedBy}`}{note && ` · ${note}`}
-                </p>
-              </div>
-              <Button size="sm" variant="ghost" onClick={() => setHistory(item)}>{t('History')}</Button>
-            </li>
-          )
-        })}
+        {found.slice(0, limit).map((item) => (
+          <PendingRow
+            key={idOf(item)}
+            item={item}
+            selected={chosen.includes(item)}
+            onSelect={(checked) =>
+              setSelected((list) => (checked ? [...list, idOf(item)] : list.filter((id) => id !== idOf(item))))
+            }
+            onHistory={() => setHistory(item)}
+          />
+        ))}
       </ul>
-      {found.length === 0 && <p className="text-center text-sm text-muted-foreground">{t('Nothing matches your search.')}</p>}
+      {found.length === 0 && <p className="px-5 py-8 text-center text-sm text-muted-foreground">{t('Nothing matches your search.')}</p>}
       {found.length > limit && (
-        <Button variant="ghost" onClick={() => setLimit(limit + PAGE)}>
-          {t('Show more ({{n}})', { n: found.length - limit })}
-        </Button>
+        <div className="border-t border-border px-5 py-2">
+          <Button variant="ghost" size="sm" onClick={() => setLimit(limit + PAGE)}>
+            {t('Show more ({{n}})', { n: found.length - limit })}
+          </Button>
+        </div>
       )}
       {history && (
-        <VersionHistory
-          siteId={siteId}
-          type={history.type}
-          itemKey={history.key}
-          title={history.title}
-          onClose={() => setHistory(null)}
-        />
+        <VersionHistory siteId={siteId} type={history.type} itemKey={history.key} title={history.title} onClose={() => setHistory(null)} />
       )}
-    </div>
+    </section>
+  )
+}
+
+function PendingRow({ item, selected, onSelect, onHistory }: {
+  item: ContentChange
+  selected: boolean
+  onSelect: (checked: boolean) => void
+  onHistory: () => void
+}) {
+  const { t } = useTranslation()
+  const target = item.ready || item.latest
+  const note = !item.ready
+    ? reviewReasonLabel(t, item.reason)
+    : item.ready < item.latest
+      ? t('Version {{n}} is ready; the latest one still needs a review.', { n: item.ready })
+      : ''
+  return (
+    <li className="flex items-center gap-3 px-5 py-3">
+      <Checkbox
+        aria-label={item.title || t('Untitled')}
+        disabled={!item.ready}
+        checked={selected}
+        onChange={(event) => onSelect(event.target.checked)}
+      />
+      <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-6 gap-y-1">
+        <div className="min-w-0 flex-1 basis-56">
+          <p className="break-words text-sm font-semibold text-card-foreground">{item.title || t('Untitled')}</p>
+          <p className="text-xs text-muted-foreground">
+            {contentTypeLabel(t, item.type)} · <span title={formatDateTime(item.updatedAt)}>{timeAgo(item.updatedAt)}</span>
+            {item.updatedBy && ` · ${item.updatedBy}`}
+          </p>
+          {note && <p className="mt-0.5 text-xs text-muted-foreground">{note}</p>}
+        </div>
+        {item.current ? (
+          <span
+            className="whitespace-nowrap text-sm tabular-nums text-muted-foreground"
+            aria-label={t('From version {{from}} to version {{to}}', { from: item.current, to: target })}
+          >
+            v{item.current} → <strong className="font-semibold text-card-foreground">v{target}</strong>
+          </span>
+        ) : (
+          <Badge size="sm" dot={false} variant="primary">{t('New here')} · v{target}</Badge>
+        )}
+      </div>
+      <Button size="sm" variant="ghost" onClick={onHistory}>{t('History')}</Button>
+    </li>
+  )
+}
+
+/** Every item, and the version each environment shows. */
+export function AllContent({ siteId, environments }: { siteId: string; environments: SiteEnvironmentResponse[] }) {
+  const { t } = useTranslation()
+  const { data, isLoading, error, refetch } = useContentStatus(siteId)
+  const [history, setHistory] = useState<ContentStatus | null>(null)
+
+  const columns: ClientDataTableColumn<ContentStatus>[] = [
+    {
+      key: 'title',
+      header: t('Content'),
+      value: (item) => item.title,
+      render: (item) => (
+        <span className="block max-w-xs whitespace-normal break-words">
+          <NameCell title={item.title || t('Untitled')} detail={item.updatedBy && `${timeAgo(item.updatedAt)} · ${item.updatedBy}`} />
+        </span>
+      ),
+    },
+    { key: 'type', header: t('Type'), value: (item) => contentTypeLabel(t, item.type), render: (item) => contentTypeLabel(t, item.type) },
+    { key: 'latest', header: t('Draft'), render: (item) => <span className="tabular-nums">v{item.latest}</span> },
+    ...environments.map((env): ClientDataTableColumn<ContentStatus> => ({
+      key: `env_${env.key.replace(/[^a-z0-9]/g, '_')}`,
+      header: env.name,
+      render: (item) => <EnvironmentVersion version={item.environments[env.id]} latest={item.latest} />,
+    })),
+    {
+      key: 'actions',
+      header: '',
+      render: (item) => <Button size="sm" variant="ghost" onClick={() => setHistory(item)}>{t('History')}</Button>,
+    },
+  ]
+
+  return (
+    <>
+      <ClientDataTable
+        tableId="deployments.content"
+        prefix="c."
+        columns={columns}
+        data={data ?? []}
+        keyExtractor={idOf}
+        loading={isLoading}
+        error={!!error}
+        onRetry={() => void refetch()}
+        emptyMessage={t('There is no content yet.')}
+        searchPlaceholder={t('Search content...')}
+      />
+      {history && (
+        <VersionHistory siteId={siteId} type={history.type} itemKey={history.key} title={history.title} onClose={() => setHistory(null)} />
+      )}
+    </>
+  )
+}
+
+function EnvironmentVersion({ version, latest }: { version?: number; latest: number }) {
+  const { t } = useTranslation()
+  if (!version) return <span className="text-muted-foreground" title={t('It is not there')}>—</span>
+  return (
+    <span title={version === latest ? t('Latest version') : t('Older than the draft')}>
+      <Badge size="sm" variant={version === latest ? 'success' : 'warning'}>v{version}</Badge>
+    </span>
   )
 }

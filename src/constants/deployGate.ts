@@ -27,14 +27,14 @@ export function deployGateMessage(t: TFunction, reason: DeployGateReason | strin
   }
 }
 
-export const DEPLOYMENT_STATE_STYLES: Record<DeploymentState, string> = {
-  triggered: 'bg-blue-100 text-blue-800',
-  queued: 'bg-blue-100 text-blue-800',
-  building: 'bg-amber-100 text-amber-800',
-  ready: 'bg-green-100 text-green-800',
-  error: 'bg-red-100 text-red-800',
-  canceled: 'bg-gray-100 text-gray-800',
-  unknown: 'bg-gray-100 text-gray-800',
+export const DEPLOYMENT_STATE_VARIANTS: Record<DeploymentState, 'default' | 'primary' | 'success' | 'error'> = {
+  triggered: 'primary',
+  queued: 'primary',
+  building: 'primary',
+  ready: 'success',
+  error: 'error',
+  canceled: 'default',
+  unknown: 'default',
 }
 
 export function deploymentStateLabel(t: TFunction, state: DeploymentState): string {
