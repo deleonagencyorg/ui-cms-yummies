@@ -1,0 +1,63 @@
+/* Chart colors. Checked for contrast and color blindness on both card surfaces. */
+:root {
+  --chart-main: #3B93D6;
+  --chart-good: #12B886;
+  --chart-bad: #CF3338;
+  --chart-other: #5A5A68;
+  --chart-grid: var(--surface-border);
+}
+[data-theme='light'] {
+  --chart-main: #1F7FC4;
+  --chart-good: #0E9F6E;
+  --chart-bad: #E02424;
+  --chart-other: #A9A9B6;
+}
+
+@layer components {
+  .mood-pop { color: var(--tone-neutral); }
+  .mood-pop--happy { color: var(--tone-success); }
+  .mood-pop--waiting { color: var(--tone-warning); }
+  .mood-pop--building { color: var(--tone-info); }
+  .mood-pop--worried { color: var(--tone-error); }
+  .mood-pop__body { fill: color-mix(in srgb, currentColor 22%, var(--surface-raised)); stroke: currentColor; stroke-width: 2; }
+  .mood-pop__stick { fill: color-mix(in srgb, #C68A4E 55%, var(--surface-raised)); }
+  .mood-pop__shine { fill: none; stroke: var(--surface-raised); stroke-width: 3; stroke-linecap: round; opacity: 0.75; }
+  .mood-pop__face { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Archify's classes, with the CMS colors. A node's color is the state of its last build. */
+  .sites-flow svg { display: block; width: 100%; height: auto; min-width: 680px; font-family: inherit; }
+  .sites-flow .c-grid { fill: none; stroke: var(--surface-border); opacity: 0.6; }
+  .sites-flow .c-mask { fill: var(--surface-raised); stroke: none; }
+  .sites-flow .c-frontend { fill: var(--tone-accent-soft); stroke: var(--tone-accent); }
+  .sites-flow .c-backend { fill: var(--tone-success-soft); stroke: var(--tone-success); }
+  .sites-flow .c-cloud { fill: var(--tone-info-soft); stroke: var(--tone-info); }
+  .sites-flow .c-security { fill: var(--tone-error-soft); stroke: var(--tone-error); }
+  .sites-flow .c-external { fill: var(--tone-neutral-soft); stroke: var(--border-strong); }
+  .sites-flow .t-primary { fill: var(--text-primary); }
+  .sites-flow .t-muted { fill: var(--text-secondary); }
+  .sites-flow .t-messagebus { fill: var(--tone-warning); font-weight: 600; }
+  .sites-flow .a-default { fill: none; stroke: var(--border-strong); }
+  .sites-flow .a-dashed { fill: none; stroke: var(--tone-warning); stroke-dasharray: 4 4; }
+  .sites-flow .m-default { fill: var(--border-strong); }
+  .sites-flow .m-dashed { fill: var(--tone-warning); }
+  .sites-flow .semantic-sigil { fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+  .sites-flow .semantic-sigil .sigil-fill { fill: currentColor; stroke: none; }
+  .sites-flow [data-node-kind='frontend'] .semantic-sigil { color: var(--tone-accent); }
+  .sites-flow [data-node-kind='backend'] .semantic-sigil { color: var(--tone-success); }
+  .sites-flow [data-node-kind='cloud'] .semantic-sigil { color: var(--tone-info); }
+  .sites-flow [data-node-kind='security'] .semantic-sigil { color: var(--tone-error); }
+  .sites-flow [data-node-kind='external'] .semantic-sigil { color: var(--text-muted); }
+  .sites-flow [data-node-id] { cursor: pointer; outline: none; }
+  .sites-flow [data-node-id]:hover rect:nth-of-type(2) { stroke-width: 2.5; }
+  .sites-flow [data-node-id]:focus-visible rect:nth-of-type(2) { stroke: var(--interactive-focus); stroke-width: 3; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mood-pop--building .mood-pop__face { animation: mood-bob 1.6s var(--ease) infinite alternate; }
+    .sites-flow .a-dashed { animation: flow-dash 1.2s linear infinite; }
+    .sites-flow .c-cloud { animation: flow-pulse 1.6s ease-in-out infinite alternate; }
+  }
+}
+
+@keyframes mood-bob { to { transform: translateY(2px); } }
+@keyframes flow-dash { to { stroke-dashoffset: -16; } }
+@keyframes flow-pulse { to { stroke-opacity: 0.35; } }

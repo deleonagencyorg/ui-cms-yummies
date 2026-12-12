@@ -11,7 +11,7 @@ interface SiteContextType {
 const SiteContext = createContext<SiteContextType | undefined>(undefined)
 
 const GLOBAL_QUERY_ROOTS = new Set([
-  'sites', 'brands', 'languages', 'api-tokens', 'departments', 'jobTitles', 'profiles',
+  'sites', 'brands', 'languages', 'api-tokens', 'departments', 'jobTitles', 'profiles', 'dashboard',
 ])
 
 export function SiteProvider({ children }: { children: ReactNode }) {

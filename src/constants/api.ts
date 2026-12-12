@@ -46,6 +46,7 @@ export const API_ENDPOINTS = {
     MANAGE: '/user-permissions/manage',
     BY_ID: (id: number) => `/user-permissions/${id}`,
   },
+  DASHBOARD: '/dashboard',
   SITES: {
     BASE: '/sites',
     BY_ID: (id: string) => `/sites/${id}`,
