@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { DeleteEverywhereNotice, DeployTargets, SaveLabel } from '@/components/content-deploy'
 import { languageLabel, usePrefillLanguage } from '@/lib/contentLanguage'
 import { useState, useMemo, useEffect } from 'react'
 import Layout from '@/components/Layout'
@@ -543,6 +544,7 @@ export default function DescubrenosPage() {
           formData={formData}
           setFormData={setFormData}
           onSubmit={handleEdit}
+          itemKey={selectedItem.id}
           onClose={() => {
             setIsEditModalOpen(false)
             setSelectedItem(null)
@@ -573,6 +575,7 @@ export default function DescubrenosPage() {
               {t("Are you sure you want to delete \"")}
               <strong>{selectedItem.title || t("Untitled")}</strong>{t("\"? This action cannot be undone.")}
             </p>
+            <DeleteEverywhereNotice type="descubrenos" itemKey={selectedItem.id} />
             <div className="flex gap-3 justify-end">
               <button
                 onClick={() => {
@@ -610,6 +613,7 @@ interface DescubrenosFormModalProps {
   formData: DescubrenosFormData
   setFormData: React.Dispatch<React.SetStateAction<DescubrenosFormData>>
   onSubmit: (e: React.FormEvent) => void
+  itemKey?: string
   onClose: () => void
   isSubmitting: boolean
   submitLabel: string
@@ -631,6 +635,7 @@ function DescubrenosFormModal({
   formData,
   setFormData,
   onSubmit,
+  itemKey,
   onClose,
   isSubmitting,
   submitLabel,
@@ -967,6 +972,7 @@ function DescubrenosFormModal({
             </div>
           </div>
 
+          <DeployTargets type="descubrenos" itemKey={itemKey} onRestored={onClose} />
           <div className="flex justify-end gap-3 pt-4 border-t border-border">
             <button
               type="button"
@@ -980,7 +986,7 @@ function DescubrenosFormModal({
               disabled={isSubmitting || !formData.siteId || formData.posts.length < MIN_POSTS}
               className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50"
             >
-              {isSubmitting ? t("Saving...") : submitLabel}
+              {isSubmitting ? t("Saving...") : <SaveLabel type="descubrenos" itemKey={itemKey} fallback={submitLabel} />}
             </button>
           </div>
         </form>

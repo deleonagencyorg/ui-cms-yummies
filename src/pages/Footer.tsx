@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { DeployTargets, SaveLabel } from '@/components/content-deploy'
 import ModulePage, { ModuleSection } from '@/components/ModulePage'
 import TextField from '@/components/TextField'
 import SectionListEditor, { type SectionListField } from '@/components/SectionListEditor'
@@ -91,11 +92,12 @@ function FooterTextsFields({ config, groups, siteId, languageCode }: {
           disabled={isSaving || !isDirty}
           className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {isSaving ? t("Saving...") : t("Save changes")}
+          {isSaving ? t("Saving...") : <SaveLabel type="footer" itemKey={config?.id} fallback={t("Save changes")} />}
         </button>
       }
     >
       <div className="space-y-6">
+        <DeployTargets type="footer" itemKey={config?.id} saving={isSaving} />
         {groups.map((group) => (
           <div key={group.title}>
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-3">{t(group.title)}</p>

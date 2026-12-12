@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { DeleteEverywhereNotice, DeployTargets, SaveLabel } from '@/components/content-deploy'
 import { languageLabel, usePrefillLanguage } from '@/lib/contentLanguage'
 import { useState, useMemo, useEffect } from 'react'
 import ModulePage from '@/components/ModulePage'
@@ -507,6 +508,7 @@ export function HealthPageContent() {
           formData={formData}
           setFormData={setFormData}
           onSubmit={handleEdit}
+          itemKey={selectedHealth.id}
           onClose={() => {
             setIsEditModalOpen(false)
             setSelectedHealth(null)
@@ -537,6 +539,7 @@ export function HealthPageContent() {
               {t("Are you sure you want to delete the health content \"")}
               <strong>{selectedHealth.title || t("Untitled")}</strong>{t("\"? This action cannot be undone.")}
             </p>
+            <DeleteEverywhereNotice type="health" itemKey={selectedHealth.id} />
             <div className="flex gap-3 justify-end">
               <button
                 onClick={() => {
@@ -574,6 +577,7 @@ interface HealthFormModalProps {
   formData: HealthFormData
   setFormData: React.Dispatch<React.SetStateAction<HealthFormData>>
   onSubmit: (e: React.FormEvent) => void
+  itemKey?: string
   onClose: () => void
   isSubmitting: boolean
   submitLabel: string
@@ -591,6 +595,7 @@ function HealthFormModal({
   formData,
   setFormData,
   onSubmit,
+  itemKey,
   onClose,
   isSubmitting,
   submitLabel,
@@ -964,6 +969,7 @@ function HealthFormModal({
             )}
           </div>
 
+          <DeployTargets type="health" itemKey={itemKey} onRestored={onClose} />
           <div className="flex justify-end gap-3 pt-4 border-t border-border">
             <button
               type="button"
@@ -977,7 +983,7 @@ function HealthFormModal({
               disabled={isSubmitting || !formData.siteId}
               className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50"
             >
-              {isSubmitting ? t("Saving...") : submitLabel}
+              {isSubmitting ? t("Saving...") : <SaveLabel type="health" itemKey={itemKey} fallback={submitLabel} />}
             </button>
           </div>
         </form>

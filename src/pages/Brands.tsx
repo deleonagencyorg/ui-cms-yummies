@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { keepPreviousData } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { DeleteEverywhereNotice, DeployTargets, SaveLabel } from '@/components/content-deploy'
 import type { BrandResponse, BrandLanguageRequest } from '@/actions/brands'
 import MediaField from '@/components/MediaField'
 import { languageLabel } from '@/lib/contentLanguage'
@@ -250,7 +251,7 @@ export default function Brands() {
             <>
               <Button variant="ghost" onClick={closeDialog}>{t("Cancel")}</Button>
               <Button type="submit" loading={createMutation.isPending || updateMutation.isPending}>
-                {isEdit ? t("Update") : t("Create")}
+                <SaveLabel type="brand" itemKey={isEdit ? selectedBrand?.id : undefined} fallback={isEdit ? t("Update") : t("Create")} />
               </Button>
             </>
           }
@@ -309,6 +310,8 @@ export default function Brands() {
               />
             ))}
           </div>
+
+          <DeployTargets type="brand" itemKey={isEdit ? selectedBrand?.id : undefined} onRestored={closeDialog} />
         </Modal>
       )}
 
@@ -321,6 +324,7 @@ export default function Brands() {
         description={
           <>
             {t("Are you sure you want to delete the brand \"")}<strong>{selectedBrand?.name}</strong>{t("\"? This will also delete all associated brand languages. This action cannot be undone.")}
+            <DeleteEverywhereNotice type="brand" itemKey={selectedBrand?.id} />
           </>
         }
         confirmLabel={t("Delete")}

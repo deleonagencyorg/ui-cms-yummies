@@ -14,6 +14,8 @@ interface Props {
   siteId: string
   /** Edit this environment; omit to create one. */
   environment?: SiteEnvironmentResponse
+  /** With content per environment: the ones a new environment can start from. */
+  copyFrom?: SiteEnvironmentResponse[]
   onClose: () => void
 }
 
@@ -22,7 +24,7 @@ const inputClass =
 const labelClass = 'block text-sm font-medium text-card-foreground mb-2'
 const hintClass = 'mt-1 text-xs text-muted-foreground'
 
-export default function EnvironmentFormModal({ siteId, environment, onClose }: Props) {
+export default function EnvironmentFormModal({ siteId, environment, copyFrom, onClose }: Props) {
   const { t } = useTranslation()
   const isEdit = !!environment
 
@@ -39,6 +41,8 @@ export default function EnvironmentFormModal({ siteId, environment, onClose }: P
   const [requiresReview, setRequiresReview] = useState(environment?.requiresReview ?? false)
   const [isActive, setIsActive] = useState(environment?.isActive ?? true)
   const [sortOrder, setSortOrder] = useState(environment?.sortOrder ?? 0)
+
+  const [copyFromId, setCopyFromId] = useState('')
 
   const createMutation = useCreateSiteEnvironment({ onSuccess: onClose })
   const updateMutation = useUpdateSiteEnvironment({ onSuccess: onClose })
@@ -81,6 +85,7 @@ export default function EnvironmentFormModal({ siteId, environment, onClose }: P
         requiresReview: kind === 'production' ? requiresReview : false,
         isActive,
         sortOrder,
+        copyFromEnvironmentId: copyFromId || undefined,
       }
       createMutation.mutate({ siteId, data })
     }
@@ -126,6 +131,7 @@ export default function EnvironmentFormModal({ siteId, environment, onClose }: P
               className={inputClass}
             />
             <p className={hintClass}>{t('Unique per site. Lowercase letters, numbers and dashes.')}</p>
+            {copyFrom && <p className={hintClass}>{t('The site sends this key to read its content (PUBLIC_CMS_ENV in Vercel).')}</p>}
           </div>
           <div>
             <label className={labelClass}>{t('Type *')}</label>
@@ -151,6 +157,18 @@ export default function EnvironmentFormModal({ siteId, environment, onClose }: P
             <p className={hintClass}>{t('Where this environment is published. Editors open it to review changes.')}</p>
           </div>
         </div>
+
+        {!isEdit && !!copyFrom && (
+          <div>
+            <label className={labelClass} htmlFor="copy-from">{t('Start with the content of')}</label>
+            <select id="copy-from" value={copyFromId} onChange={(e) => setCopyFromId(e.target.value)} className={inputClass}>
+              <option value="">{t('The current draft (everything saved)')}</option>
+              {copyFrom.map((env) => (
+                <option key={env.id} value={env.id}>{env.name}</option>
+              ))}
+            </select>
+          </div>
+        )}
 
         <div>
           <h4 className="text-sm font-semibold text-card-foreground mb-3">{t('Vercel')}</h4>

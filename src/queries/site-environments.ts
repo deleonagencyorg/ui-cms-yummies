@@ -28,7 +28,7 @@ export const useSiteEnvironments = (siteId: string | null) => {
     enabled: !!siteId,
     // Keep polling while any environment is building so its status updates.
     refetchInterval: (query) =>
-      query.state.data?.some((env) => isActive(env.lastDeployment)) ? POLL_MS : false,
+      query.state.data?.some((env) => isActive(env.lastDeployment) || env.buildDueAt) ? POLL_MS : false,
   })
 }
 

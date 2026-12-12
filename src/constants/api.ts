@@ -61,6 +61,15 @@ export const API_ENDPOINTS = {
   SITE_DEPLOYMENTS: {
     BASE: (siteId: string) => `/sites/${siteId}/deployments`,
   },
+  SITE_CONTENT: {
+    PER_ENVIRONMENT: (siteId: string) => `/sites/${siteId}/content/per-environment`,
+    STATUS: (siteId: string) => `/sites/${siteId}/content/status`,
+    CHANGES: (siteId: string) => `/sites/${siteId}/content/changes`,
+    VERSIONS: (siteId: string) => `/sites/${siteId}/content/versions`,
+    RESTORE: (siteId: string) => `/sites/${siteId}/content/restore`,
+    DEPLOY: (siteId: string) => `/sites/${siteId}/content/deploy`,
+    REMOVE: (siteId: string) => `/sites/${siteId}/content/remove`,
+  },
   LANGUAGES: {
     BASE: '/languages',
     BY_CODE: (code: string) => `/languages/${code}`,

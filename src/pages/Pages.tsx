@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { DeleteEverywhereNotice, DeployTargets, SaveLabel } from '@/components/content-deploy'
 import { languageLabel, useContentLanguage, usePrefillLanguage } from '@/lib/contentLanguage'
 import { useEffect, useMemo, useState } from 'react'
 import ModulePage from '@/components/ModulePage'
@@ -954,6 +955,15 @@ function PagesPageContent() {
               </div>
             </div>
 
+            <DeployTargets
+              type="page"
+              itemKey={isEditModalOpen ? selectedPage?.id : undefined}
+              onRestored={() => {
+                setIsEditModalOpen(false)
+                setSelectedPage(null)
+                resetForm()
+              }}
+            />
             <div className="flex gap-3 justify-end pt-4 border-t border-border">
               <button
                 type="button"
@@ -973,7 +983,7 @@ function PagesPageContent() {
               >
                 {createMutation.isPending || updateMutation.isPending
                   ? isCreateModalOpen ? t("Creating...") : t("Updating...")
-                  : isCreateModalOpen ? t("Create") : t("Update")}
+                  : <SaveLabel type="page" itemKey={isEditModalOpen ? selectedPage?.id : undefined} fallback={isCreateModalOpen ? t("Create") : t("Update")} />}
               </button>
             </div>
           </form>
@@ -993,6 +1003,7 @@ function PagesPageContent() {
             <p className="text-card-foreground">
               {t("Are you sure you want to delete \"")}<strong>{selectedPage.title}</strong>{t("\"? This action cannot be undone.")}
             </p>
+            <DeleteEverywhereNotice type="page" itemKey={selectedPage.id} />
             <div className="flex gap-3 justify-end">
               <button
                 onClick={() => {

@@ -8,6 +8,7 @@ import {
   type SetStateAction,
 } from 'react'
 import { useTranslation } from 'react-i18next'
+import { DeleteEverywhereNotice, DeployTargets, SaveLabel } from '@/components/content-deploy'
 import ModulePage, { ModuleSection } from '@/components/ModulePage'
 import TextField from '@/components/TextField'
 import MediaPicker from '@/components/MediaPicker'
@@ -311,10 +312,11 @@ function SharedUiForm() {
             disabled={upsertMutation.isPending || !selectedSiteId || !languageCode}
             className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {upsertMutation.isPending ? t('Saving...') : t('Save changes')}
+            {upsertMutation.isPending ? t('Saving...') : <SaveLabel type="promotion_page" itemKey={data?.id} fallback={t('Save changes')} />}
           </button>
         }
       >
+        <DeployTargets type="promotion_page" itemKey={data?.id} saving={upsertMutation.isPending} />
         <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-100">
           {t('promotions.listingHeroHelp')}
         </div>
@@ -830,6 +832,7 @@ function ItemsList() {
           form={form}
           setForm={setForm}
           onSubmit={handleEdit}
+          itemKey={selected.id}
           onClose={() => {
             setIsEditOpen(false)
             setSelected(null)
@@ -846,6 +849,7 @@ function ItemsList() {
             <p className="text-sm text-muted-foreground">
               {t('promotions.deleteConfirm', { slug: selected.slug })}
             </p>
+            <DeleteEverywhereNotice type="promotion" itemKey={selected.id} />
             <div className="flex justify-end gap-3">
               <button
                 type="button"
@@ -882,6 +886,7 @@ function ItemEditorModal({
   form,
   setForm,
   onSubmit,
+  itemKey,
   onClose,
   isSubmitting,
   submitLabel,
@@ -891,6 +896,7 @@ function ItemEditorModal({
   form: ItemFormData
   setForm: Dispatch<SetStateAction<ItemFormData>>
   onSubmit: (e: FormEvent) => void
+  itemKey?: string
   onClose: () => void
   isSubmitting: boolean
   submitLabel: string
@@ -1287,6 +1293,7 @@ function ItemEditorModal({
           />
         </CollapsibleSection>
 
+        <DeployTargets type="promotion" itemKey={itemKey} onRestored={onClose} />
         <div className="flex justify-end gap-3 pt-2 border-t border-border">
           <button
             type="button"
@@ -1300,7 +1307,7 @@ function ItemEditorModal({
             disabled={isSubmitting || !form.slug.trim()}
             className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50"
           >
-            {isSubmitting ? t('Saving...') : submitLabel}
+            {isSubmitting ? t('Saving...') : <SaveLabel type="promotion" itemKey={itemKey} fallback={submitLabel} />}
           </button>
         </div>
       </form>

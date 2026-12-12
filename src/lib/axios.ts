@@ -2,6 +2,7 @@ import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios'
 import { API_BASE_URL, API_ENDPOINTS, TOKEN_STORAGE_KEY, REFRESH_TOKEN_STORAGE_KEY } from '@/constants/api'
 import type { AuthResponse, RefreshTokenRequest } from '@/types/auth.types'
 import { getActiveSiteId, setActiveSiteId } from '@/lib/activeSite'
+import { collectSavedVersions } from '@/lib/savedVersions'
 
 const axiosInstance = axios.create({
   baseURL: API_BASE_URL,
@@ -71,7 +72,10 @@ axiosInstance.interceptors.request.use(
 
 // Response interceptor to handle token refresh
 axiosInstance.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    collectSavedVersions(response.headers)
+    return response
+  },
   async (error: AxiosError) => {
     const originalRequest = error.config as (InternalAxiosRequestConfig & { _retry?: boolean }) | undefined
 

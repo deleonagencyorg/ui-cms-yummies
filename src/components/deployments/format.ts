@@ -20,6 +20,12 @@ export function formatDateTime(iso?: string): string {
   })
 }
 
+export function formatTime(iso: string): string {
+  return new Date(iso).toLocaleTimeString(i18n.language === 'es' ? 'es' : 'en', { timeStyle: 'short' })
+}
+
+export const isPast = (iso: string) => new Date(iso).getTime() <= Date.now()
+
 export function formatDuration(startIso: string, endIso?: string): string {
   if (!endIso) return ''
   const total = Math.max(0, Math.round((new Date(endIso).getTime() - new Date(startIso).getTime()) / 1000))

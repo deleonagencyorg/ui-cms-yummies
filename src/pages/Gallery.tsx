@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { DeleteEverywhereNotice, DeployTargets, SaveLabel } from '@/components/content-deploy'
 import { languageLabel, usePrefillLanguage } from '@/lib/contentLanguage'
 import { useState, useEffect } from 'react'
 import Layout from '@/components/Layout'
@@ -297,6 +298,7 @@ export default function GalleryPage() {
           formData={formData}
           setFormData={setFormData}
           onSubmit={handleEdit}
+          itemKey={selectedItem.id}
           onClose={() => {
             setIsEditModalOpen(false)
             setSelectedItem(null)
@@ -322,6 +324,7 @@ export default function GalleryPage() {
               {t("Are you sure you want to delete \"")}
               <strong>{selectedItem.caption || selectedItem.alt || 'this image'}</strong>{t("\"? This action cannot be undone.")}
             </p>
+            <DeleteEverywhereNotice type="gallery_image" itemKey={selectedItem.id} />
             <div className="flex gap-3 justify-end">
               <button
                 onClick={() => {
@@ -359,6 +362,7 @@ function GalleryFormModal({
   formData,
   setFormData,
   onSubmit,
+  itemKey,
   onClose,
   isSubmitting,
   submitLabel,
@@ -369,6 +373,7 @@ function GalleryFormModal({
   formData: GalleryFormData
   setFormData: React.Dispatch<React.SetStateAction<GalleryFormData>>
   onSubmit: (e: React.FormEvent) => void
+  itemKey?: string
   onClose: () => void
   isSubmitting: boolean
   submitLabel: string
@@ -440,6 +445,7 @@ function GalleryFormModal({
           onChange={(v) => set('order', Number(v) || 0)}
         />
 
+        <DeployTargets type="gallery_image" itemKey={itemKey} onRestored={onClose} />
         <div className="flex justify-end gap-3 pt-4 border-t border-border">
           <button
             type="button"
@@ -453,7 +459,7 @@ function GalleryFormModal({
             disabled={isSubmitting || !formData.siteId || !formData.imageId}
             className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50"
           >
-            {isSubmitting ? t("Saving...") : submitLabel}
+            {isSubmitting ? t("Saving...") : <SaveLabel type="gallery_image" itemKey={itemKey} fallback={submitLabel} />}
           </button>
         </div>
       </form>

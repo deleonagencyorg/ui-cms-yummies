@@ -163,7 +163,7 @@ export default function Multimedia() {
 
   const handleDelete = async () => {
     if (!selectedMedia) return
-    await deleteMutation.mutateAsync(selectedMedia.id)
+    deleteMutation.mutate(selectedMedia.id)
   }
 
   const handleMove = async () => {

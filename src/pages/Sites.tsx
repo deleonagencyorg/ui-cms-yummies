@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { DeployTargets, SaveLabel } from '@/components/content-deploy'
 import { useSite } from '@/contexts/SiteContext'
 import Layout from '@/components/Layout'
 import HomeSectionsField from '@/components/HomeSectionsField'
@@ -709,6 +710,18 @@ export default function Sites() {
               </div>
             </div>
 
+            {isEditModalOpen && selectedSite && (
+              <DeployTargets
+                type="site_settings"
+                siteId={selectedSite.id}
+                itemKey={selectedSite.id}
+                onRestored={() => {
+                  setIsEditModalOpen(false)
+                  setSelectedSite(null)
+                  resetForm()
+                }}
+              />
+            )}
             <div className="flex gap-3 justify-end pt-4 border-t border-border">
               <button
                 type="button"
@@ -728,7 +741,7 @@ export default function Sites() {
               >
                 {createMutation.isPending || updateMutation.isPending
                   ? isCreateModalOpen ? t("Creating...") : t("Updating...")
-                  : isCreateModalOpen ? t("Create") : t("Update")}
+                  : isCreateModalOpen ? t("Create") : <SaveLabel type="site_settings" itemKey={selectedSite?.id} fallback={t("Update")} />}
               </button>
             </div>
           </form>

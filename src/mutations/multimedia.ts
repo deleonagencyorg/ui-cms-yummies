@@ -8,11 +8,26 @@ import {
   type UpdateMultimediaRequest,
   type MoveMultimediaRequest,
 } from '@/actions/multimedia'
+import type { MediaUse } from '@/actions/content'
+import { contentTypeLabel } from '@/components/content-deploy/labels'
 import { MULTIMEDIA_KEYS } from '@/queries/multimedia'
 import { FOLDER_KEYS } from '@/queries/folders'
 
 function extractError(error: unknown, fallback: string): string {
   return (error as { response?: { data?: { error?: string } } }).response?.data?.error || fallback
+}
+
+/** Where a file that cannot be deleted is shown. */
+function describeUses(error: unknown): string | undefined {
+  const data = (error as { response?: { data?: { code?: string; details?: MediaUse[] } } }).response?.data
+  if (data?.code !== 'media_in_use') return undefined
+  const uses = data.details ?? []
+  const lines = uses.slice(0, 5).map((use) => {
+    const places = [...(use.draft ? [i18n.t('Draft')] : []), ...use.environments]
+    return `${use.title} (${contentTypeLabel(i18n.t, use.type)}: ${places.join(', ')})`
+  })
+  if (uses.length > 5) lines.push(`+${uses.length - 5}`)
+  return lines.join(' · ')
 }
 
 export const useUploadMultimedia = (
@@ -77,7 +92,12 @@ export const useDeleteMultimedia = (
       options?.onSuccess?.(data, variables, context, mutation)
     },
     onError: (error, variables, context, mutation) => {
-      toast.error(extractError(error, i18n.t('Failed to delete media')))
+      const uses = describeUses(error)
+      if (uses === undefined) {
+        toast.error(extractError(error, i18n.t('Failed to delete media')))
+      } else {
+        toast.error(i18n.t('This file is in use. Remove it from the content that shows it first.'), { description: uses, duration: 10_000 })
+      }
       options?.onError?.(error, variables, context, mutation)
     },
   })

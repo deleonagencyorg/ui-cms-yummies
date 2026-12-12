@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { DeleteEverywhereNotice, DeployTargets, SaveLabel } from '@/components/content-deploy'
 import { languageLabel, usePrefillLanguage } from '@/lib/contentLanguage'
 import { useState, useMemo, useEffect } from 'react'
 import Layout from '@/components/Layout'
@@ -380,6 +381,7 @@ export default function ModalsPage() {
           formData={formData}
           setFormData={setFormData}
           onSubmit={handleEdit}
+          itemKey={selectedItem.id}
           onClose={() => {
             setIsEditModalOpen(false)
             setSelectedItem(null)
@@ -405,6 +407,7 @@ export default function ModalsPage() {
             <p className="text-card-foreground">
               {t("Are you sure you want to delete \"")}<strong>{selectedItem.slug}</strong>{t("\"? This action cannot be undone.")}
             </p>
+            <DeleteEverywhereNotice type="modal" itemKey={selectedItem.id} />
             <div className="flex gap-3 justify-end">
               <button
                 onClick={() => {
@@ -442,6 +445,7 @@ function ModalFormModal({
   formData,
   setFormData,
   onSubmit,
+  itemKey,
   onClose,
   isSubmitting,
   submitLabel,
@@ -453,6 +457,7 @@ function ModalFormModal({
   formData: ModalFormData
   setFormData: React.Dispatch<React.SetStateAction<ModalFormData>>
   onSubmit: (e: React.FormEvent) => void
+  itemKey?: string
   onClose: () => void
   isSubmitting: boolean
   submitLabel: string
@@ -578,6 +583,7 @@ function ModalFormModal({
           />
         </div>
 
+        <DeployTargets type="modal" itemKey={itemKey} onRestored={onClose} />
         <div className="flex justify-end gap-3 pt-4 border-t border-border">
           <button
             type="button"
@@ -591,7 +597,7 @@ function ModalFormModal({
             disabled={isSubmitting || !formData.siteId}
             className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50"
           >
-            {isSubmitting ? t("Saving...") : submitLabel}
+            {isSubmitting ? t("Saving...") : <SaveLabel type="modal" itemKey={itemKey} fallback={submitLabel} />}
           </button>
         </div>
       </form>

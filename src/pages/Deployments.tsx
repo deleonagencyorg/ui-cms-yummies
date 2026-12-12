@@ -10,10 +10,11 @@ import {
 import Layout from '@/components/Layout'
 import Modal from '@/components/Modal'
 import Pagination from '@/components/Pagination'
+import { ContentPanel, PerEnvironmentSwitch } from '@/components/content-deploy'
 import DeployDialog from '@/components/deployments/DeployDialog'
 import EnvironmentFormModal from '@/components/deployments/EnvironmentFormModal'
 import VercelSettingsModal from '@/components/deployments/VercelSettingsModal'
-import { formatDateTime, formatDuration, timeAgo } from '@/components/deployments/format'
+import { formatDateTime, formatDuration, formatTime, isPast, timeAgo } from '@/components/deployments/format'
 import { useAuth } from '@/contexts/AuthContext'
 import { useSite } from '@/contexts/SiteContext'
 import { useSiteModules } from '@/lib/siteModules'
@@ -36,6 +37,7 @@ export default function Deployments() {
   const { selectedSiteId } = useSite()
   const { selectedSite } = useSiteModules()
   const siteId = selectedSiteId!
+  const perEnvironment = !!selectedSite?.contentPerEnvironment
 
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
@@ -157,7 +159,9 @@ export default function Deployments() {
             <div>
               <h2 className="text-2xl font-bold text-card-foreground">{t('Deployments')}</h2>
               <p className="text-muted-foreground mt-1">
-                {t('Publish the content of {{site}} to its environments.', { site: selectedSite?.name ?? '' })}
+                {perEnvironment
+                  ? t('Build the environments of {{site}} and choose the content each one shows.', { site: selectedSite?.name ?? '' })
+                  : t('Publish the content of {{site}} to its environments.', { site: selectedSite?.name ?? '' })}
               </p>
             </div>
             {isRoot && (
@@ -184,6 +188,10 @@ export default function Deployments() {
               </div>
             )}
           </div>
+
+          {isRoot && !!environments?.length && selectedSite && (
+            <PerEnvironmentSwitch siteId={siteId} enabled={perEnvironment} />
+          )}
 
           {vercelSettings && !vercelSettings.connected && (
             <div className="mb-6 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 flex items-center justify-between gap-3 flex-wrap">
@@ -218,6 +226,7 @@ export default function Deployments() {
                   key={env.id}
                   siteId={siteId}
                   environment={env}
+                  perEnvironment={perEnvironment}
                   isRoot={isRoot}
                   onDeploy={() => setDeployTarget(env)}
                   onEdit={() => setFormTarget(env)}
@@ -227,6 +236,10 @@ export default function Deployments() {
             </div>
           )}
         </div>
+
+        {perEnvironment && !!environments?.length && (
+          <ContentPanel key={siteId} siteId={siteId} environments={environments} />
+        )}
 
         <div className="bg-card rounded-lg shadow-lg border border-border p-6">
           <div className="flex items-center justify-between gap-4 mb-6 flex-wrap">
@@ -304,7 +317,7 @@ export default function Deployments() {
       </div>
 
       {deployTarget && (
-        <DeployDialog siteId={siteId} environment={deployTarget} onClose={() => setDeployTarget(null)} />
+        <DeployDialog siteId={siteId} environment={deployTarget} perEnvironment={perEnvironment} onClose={() => setDeployTarget(null)} />
       )}
 
       {vercelOpen && vercelSettings && (
@@ -315,6 +328,7 @@ export default function Deployments() {
         <EnvironmentFormModal
           siteId={siteId}
           environment={formTarget === 'new' ? undefined : formTarget}
+          copyFrom={perEnvironment ? environments : undefined}
           onClose={() => setFormTarget(null)}
         />
       )}
@@ -349,13 +363,14 @@ export default function Deployments() {
 interface EnvironmentCardProps {
   siteId: string
   environment: SiteEnvironmentResponse
+  perEnvironment: boolean
   isRoot: boolean
   onDeploy: () => void
   onEdit: () => void
   onDelete: () => void
 }
 
-function EnvironmentCard({ siteId, environment: env, isRoot, onDeploy, onEdit, onDelete }: EnvironmentCardProps) {
+function EnvironmentCard({ siteId, environment: env, perEnvironment, isRoot, onDeploy, onEdit, onDelete }: EnvironmentCardProps) {
   const { t } = useTranslation()
   const last = env.lastDeployment
   const building = !!last && ACTIVE_DEPLOYMENT_STATES.includes(last.state)
@@ -423,7 +438,20 @@ function EnvironmentCard({ siteId, environment: env, isRoot, onDeploy, onEdit, o
         )}
       </div>
 
-      {isProduction && env.requiresReview && env.isActive && <GateStatus siteId={siteId} envId={env.id} />}
+      {perEnvironment && env.pendingSince && (
+        <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-900">
+          {t('Content changes waiting since {{when}}.', { when: timeAgo(env.pendingSince) })}{' '}
+          {!env.buildDueAt
+            ? t('The automatic build failed several times: use Build now.')
+            : !env.deployHookConfigured
+              ? null
+              : isPast(env.buildDueAt)
+                ? t('The build starts in a moment.')
+                : t('Next build at {{time}} ({{when}}).', { time: formatTime(env.buildDueAt), when: timeAgo(env.buildDueAt) })}
+        </div>
+      )}
+
+      {isProduction && env.requiresReview && env.isActive && !perEnvironment && <GateStatus siteId={siteId} envId={env.id} />}
 
       {!env.deployHookConfigured && (
         <p className="text-xs text-amber-700">
@@ -440,7 +468,7 @@ function EnvironmentCard({ siteId, environment: env, isRoot, onDeploy, onEdit, o
           isProduction ? 'bg-red-600 hover:bg-red-700' : 'bg-primary hover:bg-primary/90'
         }`}
       >
-        {building ? t('Deploying...') : t('Deploy {{env}}', { env: env.name })}
+        {building ? t('Deploying...') : perEnvironment ? t('Build now') : t('Deploy {{env}}', { env: env.name })}
       </button>
     </div>
   )

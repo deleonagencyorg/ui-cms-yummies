@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react'
+import { DeleteEverywhereNotice, DeployTargets, SaveLabel } from '@/components/content-deploy'
 import { languageLabel, useContentLanguage, usePrefillLanguage } from '@/lib/contentLanguage'
 import ModulePage from '@/components/ModulePage'
 import SectionTextsForm from '@/components/SectionTextsForm'
@@ -609,6 +610,7 @@ export function RecipesPageContent() {
           formData={formData}
           setFormData={setFormData}
           onSubmit={handleEdit}
+          itemKey={selectedRecipe.id}
           onClose={() => {
             setIsEditModalOpen(false)
             setSelectedRecipe(null)
@@ -644,6 +646,7 @@ export function RecipesPageContent() {
             <p className="text-card-foreground">
               {t("Are you sure you want to delete the recipe \"")}<strong>{selectedRecipe.title}</strong>{t("\"? This action cannot be undone.")}
             </p>
+            <DeleteEverywhereNotice type="recipe" itemKey={selectedRecipe.id} />
             <div className="flex gap-3 justify-end">
               <button
                 onClick={() => {
@@ -683,6 +686,7 @@ interface RecipeFormModalProps {
   formData: RecipeFormData
   setFormData: React.Dispatch<React.SetStateAction<RecipeFormData>>
   onSubmit: (e: React.FormEvent) => void
+  itemKey?: string
   onClose: () => void
   isSubmitting: boolean
   submitLabel: string
@@ -705,6 +709,7 @@ function RecipeFormModal({
   formData,
   setFormData,
   onSubmit,
+  itemKey,
   onClose,
   isSubmitting,
   submitLabel,
@@ -1189,6 +1194,7 @@ function RecipeFormModal({
           />
 
           {/* Form Actions */}
+          <DeployTargets type="recipe" itemKey={itemKey} onRestored={onClose} />
           <div className="flex gap-3 justify-end pt-4 border-t border-border">
             <button
               type="button"
@@ -1202,7 +1208,7 @@ function RecipeFormModal({
               disabled={isSubmitting}
               className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50"
             >
-              {isSubmitting ? t("Saving...") : submitLabel}
+              {isSubmitting ? t("Saving...") : <SaveLabel type="recipe" itemKey={itemKey} fallback={submitLabel} />}
             </button>
           </div>
         </form>

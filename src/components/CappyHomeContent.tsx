@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { ModuleSection } from '@/components/ModulePage'
+import { DeployTargets, SaveLabel } from '@/components/content-deploy'
 import TextField from '@/components/TextField'
 import { useSite } from '@/contexts/SiteContext'
 import { useContentLanguage } from '@/lib/contentLanguage'
@@ -130,7 +131,7 @@ export function CappyGamesForm() {
           disabled={isSaving || hasInvalidGames || parseError}
           className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {isSaving ? t('Saving...') : t('Save changes')}
+          {isSaving ? t('Saving...') : <SaveLabel type="site_text" itemKey={record?.id} formKey={GAMES_KEY} fallback={t('Save changes')} />}
         </button>
       }
     >
@@ -142,6 +143,7 @@ export function CappyGamesForm() {
         <p className="text-red-500">{t('The saved games content is invalid. Correct it in the CMS before saving.')}</p>
       ) : (
         <div className="space-y-5">
+          <DeployTargets type="site_text" itemKey={record?.id} formKey={GAMES_KEY} saving={isSaving} />
           {games.map((game, index) => (
             <div key={`${game.id}-${index}`} className="rounded-lg border border-border p-4 space-y-4">
               <div className="flex items-center justify-between">
@@ -268,7 +270,7 @@ export function CappyBackToSchoolForm() {
           disabled={isLoading || isSaving || parseError}
           className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {isSaving ? t('Saving...') : t('Save changes')}
+          {isSaving ? t('Saving...') : <SaveLabel type="site_text" itemKey={record?.id} formKey={BACK_TO_SCHOOL_KEY} fallback={t('Save changes')} />}
         </button>
       }
     >
@@ -280,6 +282,7 @@ export function CappyBackToSchoolForm() {
         <p className="text-red-500">{t('The saved promotion content is invalid. Correct it in the CMS before saving.')}</p>
       ) : (
         <div className="space-y-5">
+          <DeployTargets type="site_text" itemKey={record?.id} formKey={BACK_TO_SCHOOL_KEY} saving={isSaving} />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <TextField label={t('Title')} value={content.title} onChange={(title) => setContent((current) => ({ ...current, title }))} />
             <TextField label={t('Steps title')} value={content.stepsTitle} onChange={(stepsTitle) => setContent((current) => ({ ...current, stepsTitle }))} />

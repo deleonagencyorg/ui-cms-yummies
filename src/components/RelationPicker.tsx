@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { DeployTargets, SaveLabel } from '@/components/content-deploy'
 import { ModuleSection } from '@/components/ModulePage'
 import { useSite } from '@/contexts/SiteContext'
 import { useContentLanguage } from '@/lib/contentLanguage'
@@ -140,6 +141,7 @@ export default function RelationPicker({
   const queryClient = useQueryClient()
   const { selectedSiteId } = useSite()
   const languageCode = useContentLanguage()
+  const itemKey = selectedSiteId && languageCode ? `${selectedSiteId}/${languageCode}/${section}` : undefined
   const queryKey = ['section-picks', section, selectedSiteId, languageCode]
   const { data, isLoading, error } = useQuery({
     queryKey,
@@ -199,7 +201,7 @@ export default function RelationPicker({
             disabled={isSaving || !isDirty}
             className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {isSaving ? t("Saving...") : t("Save changes")}
+            {isSaving ? t("Saving...") : <SaveLabel type="section_picks" itemKey={itemKey} fallback={t("Save changes")} />}
           </button>
         </div>
       }
@@ -210,6 +212,7 @@ export default function RelationPicker({
         <p className="text-red-500">{t("Could not load the content")}</p>
       ) : (
         <div className="space-y-3">
+          <DeployTargets type="section_picks" itemKey={itemKey} saving={isSaving} />
           <RelationField options={options} value={itemIds} onChange={update} />
           {editPath && editLabel && (
             <p className="text-xs text-muted-foreground">

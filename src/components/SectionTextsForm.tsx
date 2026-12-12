@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { DeployTargets, SaveLabel } from '@/components/content-deploy'
 import TextField from '@/components/TextField'
 import MediaPicker from '@/components/MediaPicker'
 import { MediaUrlPreview } from '@/components/MediaPreview'
@@ -92,7 +93,7 @@ export default function SectionTextsForm({ title, description, fields }: Section
           disabled={isSaving || changedFields.length === 0}
           className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {isSaving ? t("Saving...") : t("Save changes")}
+          {isSaving ? t("Saving...") : <SaveLabel type="site_text" formKey={fieldKeys} fallback={t("Save changes")} />}
         </button>
       }
     >
@@ -101,6 +102,8 @@ export default function SectionTextsForm({ title, description, fields }: Section
       ) : error ? (
         <p className="text-red-500">{t("Could not load the content")}</p>
       ) : (
+        <div className="space-y-4">
+          <DeployTargets type="site_text" formKey={fieldKeys} saving={isSaving} />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {fields.map((field) => (
             <div key={field.key} className={field.textarea ? 'md:col-span-2' : undefined}>
@@ -138,6 +141,7 @@ export default function SectionTextsForm({ title, description, fields }: Section
               {field.help && <p className="text-xs text-muted-foreground mt-1">{t(field.help)}</p>}
             </div>
           ))}
+        </div>
         </div>
       )}
       {pickerKey && (

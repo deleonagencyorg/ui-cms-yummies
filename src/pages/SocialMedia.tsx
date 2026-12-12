@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { DeleteEverywhereNotice, DeployTargets, SaveLabel } from '@/components/content-deploy'
 import { languageLabel, usePrefillLanguage } from '@/lib/contentLanguage'
 import { useState, useMemo, useEffect } from 'react'
 import Layout from '@/components/Layout'
@@ -394,6 +395,7 @@ export function SocialMediaContent() {
           formData={formData}
           setFormData={setFormData}
           onSubmit={handleEdit}
+          itemKey={selectedItem.id}
           onClose={() => {
             setIsEditModalOpen(false)
             setSelectedItem(null)
@@ -420,6 +422,7 @@ export function SocialMediaContent() {
               {t("Are you sure you want to delete \"")}<strong>{selectedItem.name || selectedItem.platform}</strong>
               {t("\"? This action cannot be undone.")}
             </p>
+            <DeleteEverywhereNotice type="social_media" itemKey={selectedItem.id} />
             <div className="flex gap-3 justify-end">
               <button
                 onClick={() => {
@@ -465,6 +468,7 @@ function SocialMediaFormModal({
   formData,
   setFormData,
   onSubmit,
+  itemKey,
   onClose,
   isSubmitting,
   submitLabel,
@@ -476,6 +480,7 @@ function SocialMediaFormModal({
   formData: SocialMediaFormData
   setFormData: React.Dispatch<React.SetStateAction<SocialMediaFormData>>
   onSubmit: (e: React.FormEvent) => void
+  itemKey?: string
   onClose: () => void
   isSubmitting: boolean
   submitLabel: string
@@ -587,6 +592,7 @@ function SocialMediaFormModal({
           </div>
         </div>
 
+        <DeployTargets type="social_media" itemKey={itemKey} onRestored={onClose} />
         <div className="flex justify-end gap-3 pt-4 border-t border-border">
           <button
             type="button"
@@ -600,7 +606,7 @@ function SocialMediaFormModal({
             disabled={isSubmitting || !formData.siteId}
             className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50"
           >
-            {isSubmitting ? t("Saving...") : submitLabel}
+            {isSubmitting ? t("Saving...") : <SaveLabel type="social_media" itemKey={itemKey} fallback={submitLabel} />}
           </button>
         </div>
       </form>

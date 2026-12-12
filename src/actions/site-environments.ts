@@ -62,6 +62,10 @@ export interface SiteEnvironmentResponse {
   isActive: boolean
   sortOrder: number
   lastDeployment?: SiteDeploymentResponse
+  /** First content change that is not built yet. */
+  pendingSince?: string
+  /** When the next automatic build starts. */
+  buildDueAt?: string
   createdAt: string
   updatedAt: string
 }
@@ -78,6 +82,8 @@ export interface CreateSiteEnvironmentRequest {
   requiresReview?: boolean
   isActive?: boolean
   sortOrder?: number
+  /** Start with the content of this environment; empty starts with the draft. */
+  copyFromEnvironmentId?: string
 }
 
 export interface UpdateSiteEnvironmentRequest {

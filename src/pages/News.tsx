@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { DeleteEverywhereNotice, DeployTargets, SaveLabel } from '@/components/content-deploy'
 import { languageLabel, useContentLanguage, usePrefillLanguage } from '@/lib/contentLanguage'
 import ModulePage from '@/components/ModulePage'
 import Pagination from '@/components/Pagination'
@@ -130,7 +131,7 @@ function NewsPageContent() {
       category: news.category || '',
       tags: news.tags || [],
       author: news.author || '',
-      publishedAt: news.publishedAt ? news.publishedAt.slice(0, 16) : '',
+      publishedAt: toLocalInput(news.publishedAt),
       isPublished: news.isPublished,
       isFeatured: news.isFeatured,
       languageCode: news.languageCode,
@@ -274,7 +275,7 @@ function NewsPageContent() {
         category: formData.category || undefined,
         tags: formData.tags.length > 0 ? formData.tags : undefined,
         author: formData.author || undefined,
-        publishedAt: formData.publishedAt || undefined,
+        publishedAt: formData.publishedAt ? new Date(formData.publishedAt).toISOString() : undefined,
         isPublished: formData.isPublished,
         isFeatured: formData.isFeatured,
         languageCode: formData.languageCode,
@@ -308,7 +309,7 @@ function NewsPageContent() {
           category: formData.category || undefined,
           tags: formData.tags,
           author: formData.author || undefined,
-          publishedAt: formData.publishedAt || undefined,
+          publishedAt: formData.publishedAt ? new Date(formData.publishedAt).toISOString() : undefined,
           isPublished: formData.isPublished,
           isFeatured: formData.isFeatured,
           languageCode: formData.languageCode,
@@ -564,6 +565,7 @@ function NewsPageContent() {
           formData={formData}
           setFormData={setFormData}
           onSubmit={handleEdit}
+          itemKey={selectedNews.id}
           onClose={() => {
             setIsEditModalOpen(false)
             setSelectedNews(null)
@@ -595,6 +597,7 @@ function NewsPageContent() {
             <p className="text-card-foreground">
               {t("Are you sure you want to delete the news article \"")}<strong>{selectedNews.title}</strong>{t("\"? This action cannot be undone.")}
             </p>
+            <DeleteEverywhereNotice type="news" itemKey={selectedNews.id} />
             <div className="flex gap-3 justify-end">
               <button
                 onClick={() => {
@@ -628,6 +631,13 @@ function NewsPageContent() {
   )
 }
 
+/** The date field shows local time without a zone; the API needs the zone. */
+function toLocalInput(iso?: string | null): string {
+  if (!iso) return ''
+  const date = new Date(iso)
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16)
+}
+
 export default function News() {
   const { t } = useTranslation()
 
@@ -646,6 +656,7 @@ interface NewsFormModalProps {
   formData: NewsFormData
   setFormData: React.Dispatch<React.SetStateAction<NewsFormData>>
   onSubmit: (e: React.FormEvent) => void
+  itemKey?: string
   onClose: () => void
   isSubmitting: boolean
   submitLabel: string
@@ -664,6 +675,7 @@ function NewsFormModal({
   formData,
   setFormData,
   onSubmit,
+  itemKey,
   onClose,
   isSubmitting,
   submitLabel,
@@ -1097,6 +1109,7 @@ function NewsFormModal({
           />
 
           {/* Form Actions */}
+          <DeployTargets type="news" itemKey={itemKey} onRestored={onClose} />
           <div className="flex gap-3 justify-end pt-4 border-t border-border">
             <button
               type="button"
@@ -1110,7 +1123,7 @@ function NewsFormModal({
               disabled={isSubmitting}
               className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50"
             >
-              {isSubmitting ? t("Saving...") : submitLabel}
+              {isSubmitting ? t("Saving...") : <SaveLabel type="news" itemKey={itemKey} fallback={submitLabel} />}
             </button>
           </div>
         </form>

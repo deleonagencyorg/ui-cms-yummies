@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { DeployTargets, SaveLabel } from '@/components/content-deploy'
 import { brandActions } from '@/actions/brands'
 import { toast } from 'sonner'
 import TextField from '@/components/TextField'
@@ -9,7 +10,7 @@ import { MediaUrlPreview } from '@/components/MediaPreview'
 import { ModuleSection } from '@/components/ModulePage'
 import { useSite } from '@/contexts/SiteContext'
 import { useContentLanguage } from '@/lib/contentLanguage'
-import { sectionListActions, type SectionListEndpoint } from '@/actions/section-lists'
+import { SECTION_LIST_TYPES, sectionListActions, type SectionListEndpoint } from '@/actions/section-lists'
 import type { MultimediaResponse } from '@/actions/multimedia'
 
 export interface SectionListField {
@@ -33,7 +34,7 @@ interface SectionListEditorProps {
   section?: string
 }
 
-type FormItem = Record<string, string> & { _key: string }
+type FormItem = Record<string, string> & { _key: string; _id?: string }
 
 const MEDIA_RELATIONS: Record<string, string> = {
   imageId: 'image',
@@ -55,6 +56,7 @@ function mediaUrl(media: MultimediaResponse | undefined): string {
 function toFormItems(data: Record<string, unknown>[], fields: SectionListField[]): FormItem[] {
   return data.map((item, index) => {
     const form: FormItem = { _key: String(item.id ?? `${Date.now()}-${index}`) }
+    if (item.id) form._id = String(item.id)
     for (const field of fields) {
       form[field.name] = item[field.name] == null ? '' : String(item[field.name])
       const relation = MEDIA_RELATIONS[field.name]
@@ -67,6 +69,8 @@ function toFormItems(data: Record<string, unknown>[], fields: SectionListField[]
 function toPayload(items: FormItem[], fields: SectionListField[]) {
   return items.map((item) => {
     const payload: Record<string, string | null> = {}
+    // Home blocks point at these rows by ID, so saving must keep it.
+    if (item._id) payload.id = item._id
     for (const field of fields) {
       const value = item[field.name] ?? ''
       payload[field.name] = MEDIA_RELATIONS[field.name] ? value || null : value
@@ -90,6 +94,8 @@ export default function SectionListEditor({
   const queryClient = useQueryClient()
   const { selectedSiteId } = useSite()
   const languageCode = useContentLanguage()
+  const itemKey = selectedSiteId && languageCode ? `${selectedSiteId}/${languageCode}/${section ?? ''}` : undefined
+  const contentType = SECTION_LIST_TYPES[endpoint]
   const queryKey = ['section-list', endpoint, selectedSiteId, languageCode, section ?? '']
   const { data, isLoading, error } = useQuery({
     queryKey,
@@ -183,7 +189,7 @@ export default function SectionListEditor({
             disabled={isSaving || !isDirty}
             className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {isSaving ? t("Saving...") : t("Save changes")}
+            {isSaving ? t("Saving...") : <SaveLabel type={contentType} itemKey={itemKey} fallback={t("Save changes")} />}
           </button>
         </div>
       }
@@ -194,6 +200,7 @@ export default function SectionListEditor({
         <p className="text-red-500">{t("Could not load the content")}</p>
       ) : (
         <div className="space-y-4">
+          <DeployTargets type={contentType} itemKey={itemKey} saving={isSaving} />
           {items.length === 0 && (
             <p className="text-sm text-muted-foreground rounded-lg border border-dashed border-border p-6 text-center">
               {t(emptyMessage)}

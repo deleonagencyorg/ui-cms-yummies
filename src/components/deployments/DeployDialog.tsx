@@ -11,6 +11,8 @@ import { timeAgo } from './format'
 interface Props {
   siteId: string
   environment: SiteEnvironmentResponse
+  /** A build cannot change the content: each environment keeps its versions. */
+  perEnvironment?: boolean
   onClose: () => void
 }
 
@@ -19,7 +21,7 @@ const BLOCKING_REASONS = new Set(['deploy_hook_not_configured', 'environment_ina
 // Reasons a preview deploy fixes.
 const NEEDS_PREVIEW_REASONS = new Set(['no_successful_preview', 'content_changed_since_preview'])
 
-export default function DeployDialog({ siteId, environment, onClose }: Props) {
+export default function DeployDialog({ siteId, environment, perEnvironment = false, onClose }: Props) {
   const { t } = useTranslation()
   const { user } = useAuth()
   const isRoot = !!user?.isRoot
@@ -64,7 +66,9 @@ export default function DeployDialog({ siteId, environment, onClose }: Props) {
     <Modal title={t('Deploy {{env}}', { env: environment.name })} onClose={onClose} maxWidth="max-w-lg" scrollBody>
       <div className="p-6 space-y-5">
         <p className="text-sm text-card-foreground">
-          {t('This starts a new Vercel build that publishes the current CMS content to')}{' '}
+          {perEnvironment
+            ? t('This starts a new Vercel build now, with the content chosen for this environment, and publishes it to')
+            : t('This starts a new Vercel build that publishes the current CMS content to')}{' '}
           {environment.url ? (
             <a href={environment.url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
               {environment.url}

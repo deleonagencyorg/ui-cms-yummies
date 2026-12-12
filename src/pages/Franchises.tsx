@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { DeleteEverywhereNotice, DeployTargets, SaveLabel } from '@/components/content-deploy'
 import { languageLabel, usePrefillLanguage } from '@/lib/contentLanguage'
 import { useState, useMemo, useEffect } from 'react'
 import Layout from '@/components/Layout'
@@ -718,6 +719,7 @@ export default function Franchises() {
           formData={formData}
           setFormData={setFormData}
           onSubmit={handleEdit}
+          itemKey={selectedItem.id}
           onClose={() => {
             setIsEditModalOpen(false)
             setSelectedItem(null)
@@ -746,6 +748,7 @@ export default function Franchises() {
               {` (${selectedItem.languageCode})`}
               {t('? This action cannot be undone.')}
             </p>
+            <DeleteEverywhereNotice type="franchise" itemKey={selectedItem.id} />
             <div className="flex gap-3 justify-end">
               <button
                 onClick={() => {
@@ -824,6 +827,7 @@ function FranchiseFormModal({
   formData,
   setFormData,
   onSubmit,
+  itemKey,
   onClose,
   isSubmitting,
   submitLabel,
@@ -835,6 +839,7 @@ function FranchiseFormModal({
   formData: FranchiseFormData
   setFormData: React.Dispatch<React.SetStateAction<FranchiseFormData>>
   onSubmit: (e: React.FormEvent) => void
+  itemKey?: string
   onClose: () => void
   isSubmitting: boolean
   submitLabel: string
@@ -1664,6 +1669,7 @@ function FranchiseFormModal({
           />
         </Section>
 
+        <DeployTargets type="franchise" itemKey={itemKey} onRestored={onClose} />
         <div className="flex justify-end gap-3 pt-4 border-t border-border">
           <button
             type="button"
@@ -1677,7 +1683,7 @@ function FranchiseFormModal({
             disabled={isSubmitting || !formData.siteId}
             className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50"
           >
-            {isSubmitting ? t('Saving...') : submitLabel}
+            {isSubmitting ? t('Saving...') : <SaveLabel type="franchise" itemKey={itemKey} fallback={submitLabel} />}
           </button>
         </div>
       </form>

@@ -26,6 +26,8 @@ export interface SiteResponse {
   /** Bumped by the API on every content change; used by the deploy review gate. */
   contentVersion?: number
   contentUpdatedAt?: string
+  /** Each environment shows its own versions; saving only changes the draft. */
+  contentPerEnvironment?: boolean
   createdAt: string
   updatedAt: string
 }

@@ -9,6 +9,7 @@ import { ThemeProvider, useTheme } from '@/contexts/ThemeContext'
 import { BrandingProvider } from '@/contexts/BrandingContext'
 import { AuthProvider } from '@/contexts/AuthContext'
 import { SiteProvider } from '@/contexts/SiteContext'
+import { ContentDeployProvider } from '@/components/content-deploy'
 import '@/i18n'
 import App from '@/App.tsx'
 
@@ -27,10 +28,12 @@ createRoot(document.getElementById('root')!).render(
         <BrandingProvider>
           <AuthProvider>
             <SiteProvider>
-              <BrowserRouter>
-                <App />
-                <ThemedToaster />
-              </BrowserRouter>
+              <ContentDeployProvider>
+                <BrowserRouter>
+                  <App />
+                  <ThemedToaster />
+                </BrowserRouter>
+              </ContentDeployProvider>
             </SiteProvider>
           </AuthProvider>
         </BrandingProvider>

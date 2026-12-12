@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { DeleteEverywhereNotice, DeployTargets, SaveLabel } from '@/components/content-deploy'
 import { languageLabel, usePrefillLanguage } from '@/lib/contentLanguage'
 import { useState, useMemo } from 'react'
 import Layout from '@/components/Layout'
@@ -435,6 +436,7 @@ export function TopMessagesContent() {
                 </select>
               </div>
 
+              <DeployTargets type="top_message" />
               <div className="flex gap-3 justify-end pt-4 border-t border-border">
                 <button
                   type="button"
@@ -448,7 +450,7 @@ export function TopMessagesContent() {
                   disabled={createMutation.isPending}
                   className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50 text-sm font-medium"
                 >
-                  {createMutation.isPending ? t("Creating...") : t("Create")}
+                  {createMutation.isPending ? t("Creating...") : <SaveLabel type="top_message" fallback={t("Create")} />}
                 </button>
               </div>
             </form>
@@ -523,6 +525,7 @@ export function TopMessagesContent() {
                 </select>
               </div>
 
+              <DeployTargets type="top_message" itemKey={selectedMessage.id} onRestored={() => setIsEditModalOpen(false)} />
               <div className="flex gap-3 justify-end pt-4 border-t border-border">
                 <button
                   type="button"
@@ -536,7 +539,7 @@ export function TopMessagesContent() {
                   disabled={updateMutation.isPending}
                   className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50 text-sm font-medium"
                 >
-                  {updateMutation.isPending ? 'updating...' : t("Update")}
+                  {updateMutation.isPending ? t("Updating...") : <SaveLabel type="top_message" itemKey={selectedMessage.id} fallback={t("Update")} />}
                 </button>
               </div>
             </form>
@@ -563,6 +566,7 @@ export function TopMessagesContent() {
               <p className="text-sm text-card-foreground">
                 {t("¿Estás seguro de que quieres eliminar el cintillo \"")}<strong>{selectedMessage.title}</strong>{t("\"? Esta acción no se puede deshacer.")}
               </p>
+              <DeleteEverywhereNotice type="top_message" itemKey={selectedMessage.id} />
 
               <div className="flex gap-3 justify-end pt-4 border-t border-border">
                 <button

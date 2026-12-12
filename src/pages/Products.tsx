@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { DeleteEverywhereNotice, DeployTargets, SaveLabel } from '@/components/content-deploy'
 import { languageLabel, useContentLanguage, usePrefillLanguage } from '@/lib/contentLanguage'
 import { slugify } from '@/lib/slug'
 import { Link } from 'react-router-dom'
@@ -642,6 +643,7 @@ export function ProductsPageContent() {
           formData={formData}
           setFormData={setFormData}
           onSubmit={handleEdit}
+          itemKey={selectedProduct.id}
           onClose={() => {
             setIsEditModalOpen(false)
             setSelectedProduct(null)
@@ -679,6 +681,7 @@ export function ProductsPageContent() {
             <p className="text-card-foreground">
               {t("Are you sure you want to delete the product \"")}<strong>{selectedProduct.name}</strong>{t("\"? This action cannot be undone.")}
             </p>
+            <DeleteEverywhereNotice type="product" itemKey={selectedProduct.id} />
             <div className="flex gap-3 justify-end">
               <button
                 onClick={() => {
@@ -718,6 +721,7 @@ interface ProductFormModalProps {
   formData: ProductFormData
   setFormData: React.Dispatch<React.SetStateAction<ProductFormData>>
   onSubmit: (e: React.FormEvent) => void
+  itemKey?: string
   onClose: () => void
   isSubmitting: boolean
   submitLabel: string
@@ -742,6 +746,7 @@ function ProductFormModal({
   formData,
   setFormData,
   onSubmit,
+  itemKey,
   onClose,
   isSubmitting,
   submitLabel,
@@ -1211,6 +1216,7 @@ function ProductFormModal({
           </div>
 
           {/* Form Actions */}
+          <DeployTargets type="product" itemKey={itemKey} onRestored={onClose} />
           <div className="flex gap-3 justify-end pt-4 border-t border-border">
             <button
               type="button"
@@ -1224,7 +1230,7 @@ function ProductFormModal({
               disabled={isSubmitting}
               className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50"
             >
-              {isSubmitting ? t("Saving...") : submitLabel}
+              {isSubmitting ? t("Saving...") : <SaveLabel type="product" itemKey={itemKey} fallback={submitLabel} />}
             </button>
           </div>
         </form>
