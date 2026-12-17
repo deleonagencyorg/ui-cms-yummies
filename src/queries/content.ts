@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { contentActions } from '@/actions/content'
+import { contentActions, type ContentItem, type DiffBase } from '@/actions/content'
 import { useSites } from '@/queries/sites'
 
 export const CONTENT_KEYS = {
@@ -7,6 +7,8 @@ export const CONTENT_KEYS = {
   status: (siteId: string, type?: string, key?: string) => [...CONTENT_KEYS.all, siteId, 'status', type, key] as const,
   changes: (siteId: string, envId: string) => [...CONTENT_KEYS.all, siteId, 'changes', envId] as const,
   history: (siteId: string, type: string, key: string) => [...CONTENT_KEYS.all, siteId, 'history', type, key] as const,
+  diff: (siteId: string, item: ContentItem, base: DiffBase) =>
+    [...CONTENT_KEYS.all, siteId, 'diff', item.type, item.key, item.version, base.from ?? null, base.environmentId ?? null] as const,
 }
 
 /** Whether each environment of the site shows its own versions. */
@@ -35,5 +37,12 @@ export function useContentHistory(siteId: string, type: string, key: string) {
   return useQuery({
     queryKey: CONTENT_KEYS.history(siteId, type, key),
     queryFn: () => contentActions.history(siteId, type, key),
+  })
+}
+
+export function useContentDiff(siteId: string, item: ContentItem, base: DiffBase = {}) {
+  return useQuery({
+    queryKey: CONTENT_KEYS.diff(siteId, item, base),
+    queryFn: () => contentActions.diff(siteId, item, base),
   })
 }

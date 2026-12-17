@@ -13,7 +13,9 @@ import { Checkbox } from '@/shared/components/atoms/checkbox'
 import { ConfirmModal } from '@/shared/components/organisms/confirm_modal'
 import { Modal } from '@/shared/components/organisms/modal'
 import { useContentDeploy } from './ContentDeployProvider'
+import { changeLabel } from './fieldLabels'
 import { apiError, reviewReasonLabel } from './labels'
+import { VersionChanges } from './VersionChanges'
 
 interface Props {
   siteId: string
@@ -33,6 +35,7 @@ export function VersionHistory({ siteId, type, itemKey, title, onClose, onRestor
   const { data: versions, isLoading, error } = useContentHistory(siteId, type, itemKey)
   const { data: environments = [] } = useSiteEnvironments(siteId)
   const [sending, setSending] = useState<number | null>(null)
+  const [viewing, setViewing] = useState<number | null>(null)
   const [confirm, setConfirm] = useState<Confirm | null>(null)
   const nameOf = (id: string) => environments.find((env) => env.id === id)?.name ?? id
 
@@ -83,10 +86,18 @@ export function VersionHistory({ siteId, type, itemKey, title, onClose, onRestor
                     {version.createdBy && ` · ${version.createdBy}`}
                   </p>
                   {version.changes.length > 0 && (
-                    <p className="text-xs text-muted-foreground">{t('Changed')}: {version.changes.join(', ')}</p>
+                    <p className="text-xs text-muted-foreground">{t('Changed')}: {version.changes.map((name) => changeLabel(t, type, name)).join(', ')}</p>
                   )}
                 </div>
                 <div className="flex flex-wrap gap-2">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    aria-expanded={viewing === version.number}
+                    onClick={() => setViewing(viewing === version.number ? null : version.number)}
+                  >
+                    {viewing === version.number ? t('Hide changes') : t('View changes')}
+                  </Button>
                   {index > 0 && (
                     <Button size="sm" variant="outlined" onClick={() => setConfirm({ action: 'restore', version: version.number })}>
                       {t('Restore as draft')}
@@ -97,6 +108,11 @@ export function VersionHistory({ siteId, type, itemKey, title, onClose, onRestor
                   </Button>
                 </div>
               </div>
+              {viewing === version.number && (
+                <div className="mt-4 border-t border-border pt-4">
+                  <VersionChanges siteId={siteId} item={{ type, key: itemKey, version: version.number }} />
+                </div>
+              )}
               {sending === version.number && (
                 <SendVersion
                   siteId={siteId}

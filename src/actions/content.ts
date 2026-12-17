@@ -40,6 +40,59 @@ export interface ContentVersionInfo {
   review?: ReviewReason
 }
 
+export interface FieldChange {
+  field: string
+  before: unknown
+  after: unknown
+}
+
+/** A row that only one of the two versions has. */
+export interface DiffRow {
+  position: number
+  label: string
+  values: Record<string, unknown>
+}
+
+export interface DiffRowChange {
+  position: number
+  label: string
+  fields: FieldChange[]
+}
+
+export interface TableDiff {
+  table: string
+  added: DiffRow[]
+  removed: DiffRow[]
+  changed: DiffRowChange[]
+  reordered: boolean
+}
+
+export interface DiffMedia {
+  fileName: string
+  fileType: string
+  url: string
+  thumbnailUrl: string
+}
+
+export interface ContentDiff {
+  type: string
+  key: string
+  /** 0 when there is nothing older to compare with: everything is new. */
+  from: number
+  to: number
+  fields: FieldChange[]
+  tables: TableDiff[]
+  /** Files and items named by the IDs in the values. */
+  media: Record<string, DiffMedia>
+  refs: Record<string, string>
+}
+
+/** What to compare a version with: the one before it, another one, or what an environment shows. */
+export interface DiffBase {
+  from?: number
+  environmentId?: string
+}
+
 export interface ContentDeployRequest {
   items: ContentItem[]
   environmentIds: string[]
@@ -88,6 +141,13 @@ export const contentActions = {
       params: { type, key },
     })
     return response.data.data
+  },
+
+  diff: async (siteId: string, item: ContentItem, base: DiffBase = {}) => {
+    const response = await axiosInstance.get<ContentDiff>(API_ENDPOINTS.SITE_CONTENT.DIFF(siteId), {
+      params: { type: item.type, key: item.key, to: item.version, ...base },
+    })
+    return response.data
   },
 
   restore: async (siteId: string, item: ContentItem) => {

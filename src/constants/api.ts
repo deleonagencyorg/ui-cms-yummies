@@ -67,6 +67,7 @@ export const API_ENDPOINTS = {
     STATUS: (siteId: string) => `/sites/${siteId}/content/status`,
     CHANGES: (siteId: string) => `/sites/${siteId}/content/changes`,
     VERSIONS: (siteId: string) => `/sites/${siteId}/content/versions`,
+    DIFF: (siteId: string) => `/sites/${siteId}/content/diff`,
     RESTORE: (siteId: string) => `/sites/${siteId}/content/restore`,
     DEPLOY: (siteId: string) => `/sites/${siteId}/content/deploy`,
     REMOVE: (siteId: string) => `/sites/${siteId}/content/remove`,

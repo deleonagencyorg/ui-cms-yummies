@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { ContentChange, ContentStatus } from '@/actions/content'
+import type { ContentChange, ContentItem, ContentStatus } from '@/actions/content'
 import type { SiteEnvironmentResponse } from '@/actions/site-environments'
 import { formatDateTime, timeAgo } from '@/components/deployments/format'
 import { useContentChanges, useContentStatus } from '@/queries/content'
@@ -9,12 +9,14 @@ import { Button } from '@/shared/components/atoms/button'
 import { Checkbox } from '@/shared/components/atoms/checkbox'
 import { CheckIcon } from '@/shared/components/atoms/icons'
 import { Skeleton } from '@/shared/components/atoms/skeleton'
+import { Modal } from '@/shared/components/organisms/modal'
 import { EmptyState } from '@/shared/components/molecules/empty_state'
 import { SearchInput } from '@/shared/components/molecules/search_input'
 import { Segmented } from '@/shared/components/molecules/segmented'
 import { ClientDataTable, NameCell, type ClientDataTableColumn } from '@/shared/components/organisms/data_table'
 import { useContentDeploy } from './ContentDeployProvider'
 import { contentTypeLabel, reviewReasonLabel } from './labels'
+import { VersionChanges } from './VersionChanges'
 import { VersionHistory } from './VersionHistory'
 
 const PAGE = 50
@@ -67,6 +69,7 @@ function PendingList({ siteId, env }: { siteId: string; env: SiteEnvironmentResp
   const [search, setSearch] = useState('')
   const [limit, setLimit] = useState(PAGE)
   const [history, setHistory] = useState<ContentStatus | null>(null)
+  const [comparing, setComparing] = useState<ContentChange | null>(null)
 
   const found = useMemo(() => {
     const text = search.trim().toLowerCase()
@@ -146,6 +149,7 @@ function PendingList({ siteId, env }: { siteId: string; env: SiteEnvironmentResp
               setSelected((list) => (checked ? [...list, idOf(item)] : list.filter((id) => id !== idOf(item))))
             }
             onHistory={() => setHistory(item)}
+            onCompare={() => setComparing(item)}
           />
         ))}
       </ul>
@@ -160,15 +164,47 @@ function PendingList({ siteId, env }: { siteId: string; env: SiteEnvironmentResp
       {history && (
         <VersionHistory siteId={siteId} type={history.type} itemKey={history.key} title={history.title} onClose={() => setHistory(null)} />
       )}
+      {comparing && (
+        <EnvironmentChanges
+          siteId={siteId}
+          env={env}
+          item={{ type: comparing.type, key: comparing.key, version: comparing.ready || comparing.latest }}
+          title={comparing.title}
+          onClose={() => setComparing(null)}
+        />
+      )}
     </section>
   )
 }
 
-function PendingRow({ item, selected, onSelect, onHistory }: {
+/** What an environment would change by getting a version. */
+function EnvironmentChanges({ siteId, env, item, title, onClose }: {
+  siteId: string
+  env: Pick<SiteEnvironmentResponse, 'id' | 'name'>
+  item: ContentItem
+  title?: string
+  onClose: () => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <Modal
+      title={t('What changes on {{env}}', { env: env.name })}
+      description={title || t('Untitled')}
+      size="lg"
+      onClose={onClose}
+      dismissible
+    >
+      <VersionChanges siteId={siteId} item={item} base={{ environmentId: env.id }} environmentName={env.name} />
+    </Modal>
+  )
+}
+
+function PendingRow({ item, selected, onSelect, onHistory, onCompare }: {
   item: ContentChange
   selected: boolean
   onSelect: (checked: boolean) => void
   onHistory: () => void
+  onCompare: () => void
 }) {
   const { t } = useTranslation()
   const target = item.ready || item.latest
@@ -205,6 +241,7 @@ function PendingRow({ item, selected, onSelect, onHistory }: {
           <Badge size="sm" dot={false} variant="primary">{t('New here')} · v{target}</Badge>
         )}
       </div>
+      <Button size="sm" variant="ghost" onClick={onCompare}>{t('View changes')}</Button>
       <Button size="sm" variant="ghost" onClick={onHistory}>{t('History')}</Button>
     </li>
   )
@@ -215,6 +252,7 @@ export function AllContent({ siteId, environments }: { siteId: string; environme
   const { t } = useTranslation()
   const { data, isLoading, error, refetch } = useContentStatus(siteId)
   const [history, setHistory] = useState<ContentStatus | null>(null)
+  const [comparing, setComparing] = useState<{ item: ContentStatus; env: SiteEnvironmentResponse } | null>(null)
 
   const columns: ClientDataTableColumn<ContentStatus>[] = [
     {
@@ -232,7 +270,13 @@ export function AllContent({ siteId, environments }: { siteId: string; environme
     ...environments.map((env): ClientDataTableColumn<ContentStatus> => ({
       key: `env_${env.key.replace(/[^a-z0-9]/g, '_')}`,
       header: env.name,
-      render: (item) => <EnvironmentVersion version={item.environments[env.id]} latest={item.latest} />,
+      render: (item) => (
+        <EnvironmentVersion
+          version={item.environments[env.id]}
+          latest={item.latest}
+          onCompare={() => setComparing({ item, env })}
+        />
+      ),
     })),
     {
       key: 'actions',
@@ -258,16 +302,37 @@ export function AllContent({ siteId, environments }: { siteId: string; environme
       {history && (
         <VersionHistory siteId={siteId} type={history.type} itemKey={history.key} title={history.title} onClose={() => setHistory(null)} />
       )}
+      {comparing && (
+        <EnvironmentChanges
+          siteId={siteId}
+          env={comparing.env}
+          item={{ type: comparing.item.type, key: comparing.item.key, version: comparing.item.latest }}
+          title={comparing.item.title}
+          onClose={() => setComparing(null)}
+        />
+      )}
     </>
   )
 }
 
-function EnvironmentVersion({ version, latest }: { version?: number; latest: number }) {
+function EnvironmentVersion({ version, latest, onCompare }: { version?: number; latest: number; onCompare: () => void }) {
   const { t } = useTranslation()
   if (!version) return <span className="text-muted-foreground" title={t('It is not there')}>—</span>
+  if (version === latest) {
+    return (
+      <span title={t('Latest version')}>
+        <Badge size="sm" variant="success">v{version}</Badge>
+      </span>
+    )
+  }
   return (
-    <span title={version === latest ? t('Latest version') : t('Older than the draft')}>
-      <Badge size="sm" variant={version === latest ? 'success' : 'warning'}>v{version}</Badge>
-    </span>
+    <button
+      type="button"
+      className="rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      title={t('Older than the draft: see what the draft changes')}
+      onClick={onCompare}
+    >
+      <Badge size="sm" variant="warning">v{version}</Badge>
+    </button>
   )
 }
